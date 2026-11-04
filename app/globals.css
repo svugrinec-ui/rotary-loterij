@@ -1402,3 +1402,6 @@ tr.ronde-actueel td a { font-weight: 700; }
 .ik-rij[open] .ik-pijl { transform: rotate(180deg); }
 .ik-inhoud { padding: 0 16px 16px; }
 .ik-rij.kaal .ik-inhoud { padding: 10px 0 0; }
+
+/* Rondes: twee delen (aankomend / afgesloten) */
+.rondes-kop { font-size: 16px; margin: 18px 0 8px; color: var(--muted); text-transform: none; }
