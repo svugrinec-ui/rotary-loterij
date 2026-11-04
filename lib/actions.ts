@@ -195,8 +195,8 @@ export async function verwijderRonde(fd: FormData) {
   revalidatePath('/meedoen');
   revalidatePath('/');
   revalidatePath('/goede-doelen');
-  // De rondepagina bestaat nu niet meer — terug naar het overzicht.
-  redirect('/beheer');
+  // De rondepagina bestaat nu niet meer — terug naar de rondes.
+  redirect('/beheer/rondes');
 }
 
 // ---------- Experiences ----------
@@ -449,7 +449,7 @@ export async function verwijderWinnaar(fd: FormData) {
   revalidatePath('/beheer');
   revalidatePath('/');
   revalidatePath('/goede-doelen');
-  redirect('/beheer');
+  redirect('/beheer/winnaars');
 }
 
 // ---------- Goede doelen ----------

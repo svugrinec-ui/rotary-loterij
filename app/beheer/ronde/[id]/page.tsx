@@ -98,7 +98,7 @@ export default async function RondeBeheerPage({
   return (
     <>
       <p style={{ marginTop: 20 }}>
-        <Link href="/beheer">← Terug naar beheer</Link>
+        <Link href="/beheer/rondes">← Terug naar de rondes</Link>
       </p>
       {fout === 'hoofdprijs' && (
         <div className="notice notice-err">

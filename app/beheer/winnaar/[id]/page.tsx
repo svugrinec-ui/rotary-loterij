@@ -35,7 +35,7 @@ export default async function WinnaarBewerkPage({
   return (
     <>
       <p style={{ marginTop: 20 }}>
-        <Link href="/beheer">← Terug naar beheer</Link>
+        <Link href="/beheer/winnaars">← Terug naar de winnaars</Link>
       </p>
       <h1>Winnaar bewerken</h1>
 
