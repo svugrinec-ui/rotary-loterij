@@ -324,10 +324,9 @@ export default async function BeheerPagina({
           {/* ---------- De vier onderdelen ---------- */}
           <div className="lb-tegels">
             {ONDERDELEN.map((o) => (
-              <Link key={o.sleutel} href={`/beheer/${o.sleutel}`} className="lb-tegel">
+              <Link key={o.sleutel} href={`/beheer/${o.sleutel}`} className="lb-tegel" title={o.uitleg}>
                 <o.icoon size={26} />
-                <strong>{o.titel}</strong>
-                <span>{o.uitleg}</span>
+                <span>{o.titel}</span>
               </Link>
             ))}
           </div>
