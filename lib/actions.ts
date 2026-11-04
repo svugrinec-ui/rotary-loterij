@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { serviceClient } from '@/lib/supabase';
-import { isDemo } from '@/lib/demo';
+import { DB_SCHEMA, isDemo } from '@/lib/demo';
 import { winnaarFotos } from '@/lib/fotos';
 import { rondeOpbrengst, syncRondeOpbrengst } from '@/lib/ronde-opbrengst';
 import { BUNDELS, type BetaalLinks } from '@/lib/bundels';
@@ -39,8 +39,10 @@ async function uploadFoto(
   prefix: string,
 ): Promise<string | null> {
   const ext = foto.name.split('.').pop()?.toLowerCase() || 'jpg';
-  // De demo bewaart zijn foto's in een eigen map (die de reset leegmaakt).
-  const pad = `${isDemo ? 'loterij-demo/' : ''}${prefix}/${crypto.randomUUID()}.${ext}`;
+  // In de platformdatabase eigen map per schema: 'loterij/' (live) of 'loterij-demo/' (demo, die
+  // de reset leegmaakt). In de oude losse loterijdatabase (schema public) direct in de bucket.
+  const map = DB_SCHEMA === 'public' ? '' : `${DB_SCHEMA.replace(/_/g, '-')}/`;
+  const pad = `${map}${prefix}/${crypto.randomUUID()}.${ext}`;
   const bytes = new Uint8Array(await foto.arrayBuffer());
   const { error } = await sb.storage
     .from('fotos')
