@@ -1388,5 +1388,6 @@ tr.ronde-actueel td a { font-weight: 700; }
 .lb-tegel { display: flex; flex-direction: column; gap: 6px; min-height: 104px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 16px; color: var(--ink, #1b2330); text-decoration: none; }
 .lb-tegel:hover { border-color: var(--rotary-blue); }
 .lb-tegel strong { font-size: 18px; color: var(--rotary-blue); }
+.lb-tegel > svg { color: var(--rotary-blue); }
 .lb-tegel span { font-size: 14px; color: var(--muted); line-height: 1.35; }
 .lb-terug { font-weight: 700; color: var(--rotary-blue); text-decoration: none; }

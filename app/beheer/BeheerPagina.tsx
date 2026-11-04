@@ -10,7 +10,7 @@ import {
   MAIL_INTRO_STANDAARD,
   MAIL_AFSLUITING_STANDAARD,
 } from '@/lib/instellingen';
-import { IconTrophy } from '@/components/Icons';
+import { IconHeart, IconMedal, IconSettings, IconTicket, IconTrophy } from '@/components/Icons';
 import ExportMailKnop from './ExportMailKnop';
 import HerinneringKnop from './ronde/[id]/HerinneringKnop';
 import BeheerLive from '@/components/BeheerLive';
@@ -43,11 +43,11 @@ const statusLabel: Record<string, string> = {
 
 export type Onderdeel = 'start' | 'rondes' | 'winnaars' | 'doelen' | 'instellingen';
 
-const ONDERDELEN: { sleutel: Exclude<Onderdeel, 'start'>; titel: string; uitleg: string }[] = [
-  { sleutel: 'rondes', titel: 'Rondes', uitleg: 'Per clubavond: loten, prijzen en de trekking' },
-  { sleutel: 'winnaars', titel: 'Winnaars', uitleg: 'De galerij met winnaars en foto’s' },
-  { sleutel: 'doelen', titel: 'Goede doelen', uitleg: 'Waar het geld per maand naartoe gaat' },
-  { sleutel: 'instellingen', titel: 'Instellingen', uitleg: 'Betalen, penningmeester en e-mail' },
+const ONDERDELEN: { sleutel: Exclude<Onderdeel, 'start'>; titel: string; uitleg: string; icoon: (p: { size?: number }) => React.ReactElement }[] = [
+  { sleutel: 'rondes', titel: 'Rondes', uitleg: 'Per clubavond: loten, prijzen en de trekking', icoon: IconTicket },
+  { sleutel: 'winnaars', titel: 'Winnaars', uitleg: 'De galerij met winnaars en foto’s', icoon: IconMedal },
+  { sleutel: 'doelen', titel: 'Goede doelen', uitleg: 'Waar het geld per maand naartoe gaat', icoon: IconHeart },
+  { sleutel: 'instellingen', titel: 'Instellingen', uitleg: 'Betalen, penningmeester en e-mail', icoon: IconSettings },
 ];
 
 /**
@@ -325,6 +325,7 @@ export default async function BeheerPagina({
           <div className="lb-tegels">
             {ONDERDELEN.map((o) => (
               <Link key={o.sleutel} href={`/beheer/${o.sleutel}`} className="lb-tegel">
+                <o.icoon size={26} />
                 <strong>{o.titel}</strong>
                 <span>{o.uitleg}</span>
               </Link>

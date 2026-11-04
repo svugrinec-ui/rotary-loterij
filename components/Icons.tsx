@@ -79,3 +79,21 @@ export function IconPrint(p: IconProps) {
     </Svg>
   );
 }
+
+export function IconTicket(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M15 5v2M15 11v2M15 17v2" />
+      <path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2" />
+    </Svg>
+  );
+}
+
+export function IconMedal(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z" />
+      <path d="M8.2 13.9 7 21l5-3 5 3-1.2-7.1" />
+    </Svg>
+  );
+}
