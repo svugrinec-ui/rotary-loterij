@@ -154,6 +154,14 @@ export default async function BeheerPage({
   const dezeMaand = vandaag.slice(0, 8) + '01';
   // Snelknop trekking hoort bij een lopende (open) loterijronde.
   const openRonde = rondes.find((r) => r.status === 'open') ?? null;
+  // Wat er meedoet in de trekking (betaalde loten, per deelnemer op naam): om voor te lezen.
+  const trekkingStand = openRonde
+    ? await (async () => {
+        const { data } = await sb.from('loten').select('naam').eq('ronde_id', openRonde.id).eq('betaald', true);
+        const namen = ((data ?? []) as { naam: string }[]).map((l) => l.naam.trim().toLowerCase());
+        return { loten: namen.length, deelnemers: new Set(namen).size };
+      })()
+    : null;
 
   // De clubavond van de open ronde (vandaag of nog komend): wie is aangemeld maar heeft
   // nog geen lot? Op de avond zelf met de herinneringsknop erbij.
@@ -215,23 +223,33 @@ export default async function BeheerPage({
         </div>
       </div>
 
-      {/* ---------- Snelknoppen: live trekking + inschrijf-QR ---------- */}
-      <div className="snelknoppen">
-        {openRonde ? (
-          <Link className="btn btn-gold btn-groot" href={`/beheer/ronde/${openRonde.id}/trekking`}>
-            <IconTrophy size={20} /> <span>Start trekking — {openRonde.naam}</span>
-          </Link>
-        ) : (
-          <button className="btn btn-gold btn-groot" disabled title="Open eerst een loterijronde om te trekken">
-            <IconTrophy size={20} /> <span>Start trekking — geen open ronde</span>
-          </button>
-        )}
-        <Link
-          className="btn btn-groot"
-          href="/beheer/qr"
-          title="Toon de QR-code om mee te doen — voor wie de link niet kan vinden"
-        >
-          Inschrijf-QR
+      {/* ---------- Trekking (groot) en daaronder de QR voor gasten (klein) ---------- */}
+      {openRonde ? (
+        <Link className="trekking-knop" href={`/beheer/ronde/${openRonde.id}/trekking`}>
+          <IconTrophy size={26} />
+          <strong>Start de trekking</strong>
+          <span>
+            {openRonde.naam}
+            {trekkingStand && trekkingStand.loten > 0 && (
+              <>
+                {' '}
+                · {trekkingStand.loten} {trekkingStand.loten === 1 ? 'lot' : 'loten'} van {trekkingStand.deelnemers}{' '}
+                {trekkingStand.deelnemers === 1 ? 'deelnemer' : 'deelnemers'}
+              </>
+            )}
+          </span>
+        </Link>
+      ) : (
+        <div className="trekking-knop uit" aria-disabled="true">
+          <IconTrophy size={26} />
+          <strong>Start de trekking</strong>
+          <span>Open eerst een loterijronde</span>
+        </div>
+      )}
+      <div className="gasten-qr">
+        <span>Gasten zonder app?</span>
+        <Link className="btn btn-sm btn-ghost" href="/beheer/qr" title="Toon de QR-code om mee te doen">
+          Toon QR
         </Link>
       </div>
       {openRonde && aanmeldingen && (
