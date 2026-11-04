@@ -1389,3 +1389,16 @@ tr.ronde-actueel td a { font-weight: 700; }
 .lb-tegel:hover { border-color: var(--rotary-blue); }
 .lb-tegel > svg { color: var(--rotary-blue); }
 .lb-terug { font-weight: 700; color: var(--rotary-blue); text-decoration: none; }
+
+/* Inklapbaar (lange lijsten in het beheer): één regel met een pijltje, zoals in de club-app */
+.ik-rij { padding: 0; scroll-margin-top: 120px; }
+.ik-kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
+.ik-rij.kaal .ik-kop { padding: 4px 0; }
+.ik-kop::-webkit-details-marker { display: none; }
+.ik-tekst { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.ik-tekst .muted { font-size: 14px; }
+.ik-rechts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ik-pijl { flex: 0 0 auto; color: var(--muted); transition: transform .15s ease; }
+.ik-rij[open] .ik-pijl { transform: rotate(180deg); }
+.ik-inhoud { padding: 0 16px 16px; }
+.ik-rij.kaal .ik-inhoud { padding: 10px 0 0; }

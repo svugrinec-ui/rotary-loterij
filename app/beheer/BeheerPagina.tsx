@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Inklapbaar from '@/components/Inklapbaar';
 import { syncRondes } from '@/lib/syncRondes';
 import { isAdmin } from '@/lib/auth';
 import { serviceClient } from '@/lib/supabase';
@@ -731,7 +732,12 @@ export default async function BeheerPagina({
         </form>
 
         {doelen.map((d) => (
-          <form className="panel" action={wijzigDoel} key={d.id}>
+          <Inklapbaar
+            key={d.id}
+            titel={d.naam}
+            sub={d.maand ? maandLabel(d.maand) : 'Geen maand'}
+          >
+          <form action={wijzigDoel}>
             <input type="hidden" name="id" value={d.id} />
             <div className="inline-form">
               <div>
@@ -765,6 +771,7 @@ export default async function BeheerPagina({
               </button>
             </div>
           </form>
+          </Inklapbaar>
         ))}
       </details>
 
