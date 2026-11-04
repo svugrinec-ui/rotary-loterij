@@ -15,6 +15,8 @@ export default async function GoedeDoelenPage() {
       sb
         .from('doelen')
         .select('*')
+        // Op maand (zoals in het beheer en de doelmeter); zonder maand achteraan.
+        .order('maand', { ascending: true, nullsFirst: false })
         .order('sort', { ascending: true })
         .order('created_at', { ascending: true }),
       sb

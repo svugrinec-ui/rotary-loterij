@@ -104,8 +104,9 @@ export default async function BeheerPagina({
       sb
         .from('doelen')
         .select('*')
-        .order('maand', { ascending: false, nullsFirst: false })
-        .order('created_at', { ascending: false }),
+        // Zelfde volgorde als op de pagina Goede doelen: op maand, oudste eerst.
+        .order('maand', { ascending: true, nullsFirst: false })
+        .order('created_at', { ascending: true }),
       sb.from('winnaars').select('*').order('maand', { ascending: false }),
     ]);
 
