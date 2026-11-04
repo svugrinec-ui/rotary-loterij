@@ -233,7 +233,8 @@ export default async function BeheerPagina({
               </button>
             </form>
           )}
-          <form action={logout}>
+          {/* In de club-app ingebed: niet tonen (daar log je uit via Meer). Op de losse site wel. */}
+          <form action={logout} className="alleen-los">
             <button className="btn btn-ghost btn-sm" type="submit">
               Uitloggen
             </button>
