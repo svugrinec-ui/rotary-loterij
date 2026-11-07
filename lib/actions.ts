@@ -148,9 +148,12 @@ export async function maakRonde(fd: FormData) {
     .select('id')
     .single();
   if (data?.id) {
+    // Teaserfoto van de hoofdprijs (mag ook later, op de rondepagina).
+    const teaser = fd.get('foto');
+    const foto_url = teaser instanceof File && teaser.size > 0 ? await uploadFoto(sb, teaser, 'experiences') : null;
     await sb
       .from('experiences')
-      .insert({ ronde_id: data.id, titel: experience, aanbieder });
+      .insert({ ronde_id: data.id, titel: experience, aanbieder, foto_url });
   }
   revalidatePath('/beheer');
   revalidatePath('/meedoen');
@@ -207,11 +210,14 @@ export async function maakExperience(fd: FormData) {
   const ronde_id = str(fd, 'ronde_id');
   const titel = str(fd, 'titel');
   if (!ronde_id || !titel) return;
-  await serviceClient().from('experiences').insert({
+  const sb = serviceClient();
+  const teaser = fd.get('foto');
+  await sb.from('experiences').insert({
     ronde_id,
     titel,
     omschrijving: str(fd, 'omschrijving') || null,
     aanbieder: str(fd, 'aanbieder') || null,
+    foto_url: teaser instanceof File && teaser.size > 0 ? await uploadFoto(sb, teaser, 'experiences') : null,
   });
   revalidatePath(`/beheer/ronde/${ronde_id}`);
   revalidatePath('/meedoen');
@@ -223,14 +229,21 @@ export async function wijzigExperience(fd: FormData) {
   const ronde_id = str(fd, 'ronde_id');
   const titel = str(fd, 'titel');
   if (!id || !titel) return;
-  await serviceClient()
-    .from('experiences')
-    .update({
-      titel,
-      aanbieder: str(fd, 'aanbieder') || null,
-      omschrijving: str(fd, 'omschrijving') || null,
-    })
-    .eq('id', id);
+  const sb = serviceClient();
+  const update: Record<string, unknown> = {
+    titel,
+    aanbieder: str(fd, 'aanbieder') || null,
+    omschrijving: str(fd, 'omschrijving') || null,
+  };
+  // Nieuwe teaserfoto vervangt de oude; "foto weg" haalt hem eraf.
+  const teaser = fd.get('foto');
+  if (teaser instanceof File && teaser.size > 0) {
+    const url = await uploadFoto(sb, teaser, 'experiences');
+    if (url) update.foto_url = url;
+  } else if (str(fd, 'foto_weg') === '1') {
+    update.foto_url = null;
+  }
+  await sb.from('experiences').update(update).eq('id', id);
   revalidatePath(`/beheer/ronde/${ronde_id}`);
   revalidatePath('/meedoen');
 }

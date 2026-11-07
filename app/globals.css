@@ -1405,3 +1405,24 @@ tr.ronde-actueel td a { font-weight: 700; }
 
 /* Rondes: twee delen (aankomend / afgesloten) */
 .rondes-kop { font-size: 16px; margin: 18px 0 8px; color: var(--muted); text-transform: none; }
+
+/* ---------- Teaserfoto van de hoofdprijs ---------- */
+/* Beheer: huidige teaser bij de prijs */
+.teaser-huidig { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; }
+.teaser-huidig img { width: 120px; height: 80px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.teaser-weg { display: flex; align-items: center; gap: 6px; font-weight: 400; margin: 0; }
+.teaser-klein { width: 64px; height: 44px; object-fit: cover; border-radius: 8px; vertical-align: middle; margin-right: 10px; }
+/* Meedoen: foto boven de prijs, met een gouden label */
+.teaser-kaart { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; }
+.teaser-kaart img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.teaser-badge { position: absolute; left: 12px; top: 12px; background: var(--rotary-gold); color: #3a2600; font-weight: 800; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+/* Trekking op het grote scherm */
+.teaser-groot { width: min(560px, 80vw); aspect-ratio: 16 / 9; margin: 6px auto 14px; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); border: 3px solid var(--rotary-gold); }
+.teaser-groot img { width: 100%; height: 100%; object-fit: cover; display: block; animation: teaser-zoom 9s ease-in-out infinite alternate; }
+/* Trekking op de telefoon van het lid: groot tot het nummer valt, daarna klein */
+.live-teaser { position: relative; width: 100%; max-width: 420px; aspect-ratio: 16 / 10; margin: 10px auto; border-radius: 16px; overflow: hidden; border: 2px solid var(--rotary-gold); box-shadow: 0 8px 28px rgba(0, 0, 0, .3); transition: max-width .5s ease, aspect-ratio .5s ease; }
+.live-teaser img { width: 100%; height: 100%; object-fit: cover; display: block; animation: teaser-zoom 9s ease-in-out infinite alternate; }
+.live-teaser-label { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0, 0, 0, .55); color: #fff; font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+.live-teaser.klein { max-width: 180px; }
+@keyframes teaser-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .teaser-groot img, .live-teaser img { animation: none; } }

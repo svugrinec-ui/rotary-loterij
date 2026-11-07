@@ -5,6 +5,7 @@ import { serviceClient } from '@/lib/supabase';
 import { euro, maandLabel, tijdstipLabel } from '@/lib/format';
 import { BUNDELS } from '@/lib/bundels';
 import type { Ronde, Experience, Lot } from '@/lib/types';
+import FotoKiezer from '@/components/FotoKiezer';
 import {
   maakExperience,
   wijzigExperience,
@@ -297,6 +298,20 @@ export default async function RondeBeheerPage({
             </div>
             <label>Omschrijving</label>
             <input name="omschrijving" type="text" defaultValue={e.omschrijving ?? ''} />
+            <label>Teaserfoto</label>
+            {e.foto_url && (
+              <div className="teaser-huidig">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={e.foto_url} alt={`Teaser: ${e.titel}`} />
+                <label className="teaser-weg">
+                  <input type="checkbox" name="foto_weg" value="1" /> Foto weghalen
+                </label>
+              </div>
+            )}
+            <FotoKiezer />
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
+              {e.foto_url ? 'Kies een nieuwe foto om deze te vervangen.' : 'Leden zien hem bij Meedoen en tijdens de trekking.'}
+            </p>
             <div className="row-actions" style={{ marginTop: 14 }}>
               <button className="btn" type="submit">
                 Opslaan
@@ -328,6 +343,8 @@ export default async function RondeBeheerPage({
           </div>
           <label>Omschrijving</label>
           <input name="omschrijving" type="text" />
+          <label>Teaserfoto (optioneel)</label>
+          <FotoKiezer />
           <div style={{ marginTop: 14 }}>
             <button className="btn" type="submit">
               Toevoegen

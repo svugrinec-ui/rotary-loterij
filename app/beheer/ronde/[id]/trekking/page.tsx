@@ -24,7 +24,7 @@ export default async function TrekkingPage({
   if (!ronde) notFound();
 
   const [{ data: exp }, { data: loten }] = await Promise.all([
-    sb.from('experiences').select('titel, aanbieder').eq('ronde_id', id).order('sort'),
+    sb.from('experiences').select('titel, aanbieder, foto_url').eq('ronde_id', id).order('sort'),
     sb
       .from('loten')
       .select('lotnummer, naam')
@@ -34,7 +34,7 @@ export default async function TrekkingPage({
   ]);
 
   const experiences =
-    (exp as { titel: string; aanbieder: string | null }[] | null) ?? [];
+    (exp as { titel: string; aanbieder: string | null; foto_url: string | null }[] | null) ?? [];
   const betaaldeLoten = (loten as Pick<Lot, 'lotnummer' | 'naam'>[] | null) ?? [];
 
   return (

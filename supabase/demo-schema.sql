@@ -25,6 +25,7 @@ create table if not exists loterij_demo.experiences (
   titel        text not null,
   omschrijving text,
   aanbieder    text,
+  foto_url     text,  -- teaserfoto van de prijs
   sort         int not null default 0,
   created_at   timestamptz not null default now()
 );
@@ -92,6 +93,7 @@ create table if not exists loterij_demo.trekking_live (
   winnaar_lotnummer int,
   winnaar_naam      text,
   pool_nummers      int[] not null default '{}',
+  prijs_foto        text,  -- teaserfoto van de prijs die nu getrokken wordt
   bijgewerkt_op     timestamptz not null default now()
 );
 
@@ -177,3 +179,7 @@ create table if not exists loterij_demo.meldingen_log (
 create index if not exists meldingen_log_ronde_idx on loterij_demo.meldingen_log (ronde_id, verstuurd_op);
 grant all on loterij_demo.meldingen_log to service_role;
 alter table loterij_demo.meldingen_log enable row level security;
+
+-- Teaserfoto's (7 november 2026): voor bestaande databases.
+alter table loterij_demo.experiences   add column if not exists foto_url text;
+alter table loterij_demo.trekking_live add column if not exists prijs_foto text;

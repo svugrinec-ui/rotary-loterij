@@ -88,6 +88,13 @@ export default async function MeedoenPage() {
           <div className="grid">
             {experiences.map((e) => (
               <article className="card" key={e.id}>
+                {e.foto_url && (
+                  <div className="teaser-kaart">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={e.foto_url} alt={`Teaser: ${e.titel}`} />
+                    <span className="teaser-badge">Hoofdprijs</span>
+                  </div>
+                )}
                 <div className="card-body">
                   <h3>{e.titel}</h3>
                   {e.aanbieder && (

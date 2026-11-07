@@ -11,6 +11,7 @@ interface Body {
   ronde_id?: string;
   fase?: string;
   prijs_label?: string | null;
+  prijs_foto?: string | null;
   prijs_index?: number;
   prijs_totaal?: number;
   hoofdprijs?: boolean;
@@ -46,6 +47,13 @@ export async function POST(req: Request) {
     ronde_id: rondeId,
     fase,
     prijs_label: body.prijs_label ?? null,
+    // Alleen een foto uit onze eigen opslag als teaser, geen willekeurig adres.
+    prijs_foto:
+      typeof body.prijs_foto === 'string' &&
+      !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      body.prijs_foto.startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/fotos/`)
+        ? body.prijs_foto
+        : null,
     prijs_index: Number(body.prijs_index ?? 0),
     prijs_totaal: Number(body.prijs_totaal ?? 0),
     hoofdprijs: Boolean(body.hoofdprijs),

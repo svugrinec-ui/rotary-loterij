@@ -425,6 +425,11 @@ export default async function BeheerPagina({
               <input id="r-aanb" name="aanbieder" type="text" placeholder="Rotarian" required />
             </div>
           </div>
+          <label>Teaserfoto van de hoofdprijs (optioneel, kan ook later)</label>
+          <FotoKiezer />
+          <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
+            Leden zien hem bij Meedoen en tijdens de trekking. De echte foto&apos;s van de experience komen later bij de winnaar.
+          </p>
           <div style={{ marginTop: 14 }}>
             <button className="btn" type="submit">
               Ronde toevoegen

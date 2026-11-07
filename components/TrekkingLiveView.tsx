@@ -79,6 +79,15 @@ export default function TrekkingLiveView({
       <div className={`live-prijs${stand.hoofdprijs ? ' hoofd' : ''}`}>
         {stand.hoofdprijs && <IconTrophy size={22} />} {stand.prijs_label}
       </div>
+      {/* Hoofdprijs met teaserfoto: de foto in beeld zolang het nummer nog niet bekend is,
+          daarna klein naast de winnaar. Zo zie je waar je voor speelt. */}
+      {stand.hoofdprijs && stand.prijs_foto && (
+        <div className={`live-teaser${compleet ? ' klein' : ''}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={stand.prijs_foto} alt={`Hoofdprijs: ${stand.prijs_label ?? ''}`} />
+          {!compleet && <span className="live-teaser-label">Hier speel je voor</span>}
+        </div>
+      )}
 
       <div
         className={`live-nummer cijferrij${stand.fase === 'rollen' ? ' rollen' : ''}${

@@ -17,6 +17,7 @@ interface Lot {
 interface Experience {
   titel: string;
   aanbieder: string | null;
+  foto_url?: string | null;
 }
 
 interface Props {
@@ -55,6 +56,8 @@ export default function TrekkingShow({
   // De hoofdprijs (experience + aanbieder) komt uit de ronde — niet bewerkbaar hier.
   const hoofdprijs = experiences[0]?.titel ?? 'Hoofdprijs';
   const aanbieder = experiences[0]?.aanbieder ?? '';
+  // Teaserfoto van de hoofdprijs: in beeld (en op de telefoons) zodra de hoofdprijs aan de beurt is.
+  const hoofdFoto = experiences[0]?.foto_url ?? null;
   const [fase, setFase] = useState<'setup' | 'show' | 'klaar'>('setup');
 
   // --- tijdens de show ---
@@ -98,6 +101,7 @@ export default function TrekkingShow({
         ronde_id: rondeId,
         fase: stand.fase,
         prijs_label: stand.prijs?.label ?? null,
+        prijs_foto: stand.prijs?.hoofdprijs ? hoofdFoto : null,
         hoofdprijs: stand.prijs?.hoofdprijs ?? false,
         prijs_index: stand.prijsIndex ?? 0,
         prijs_totaal: stand.prijsTotaal ?? 0,
@@ -303,6 +307,10 @@ export default function TrekkingShow({
 
             <label>Hoofdprijs</label>
             <div className="trekking-hoofdprijs">
+              {hoofdFoto && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="teaser-klein" src={hoofdFoto} alt="" />
+              )}
               <strong>{hoofdprijs}</strong>
               {aanbieder && (
                 <span className="muted"> · aangeboden door {aanbieder}</span>
@@ -435,6 +443,13 @@ export default function TrekkingShow({
           huidige?.label
         )}
       </div>
+      {/* De hoofdprijs: teaserfoto in beeld, zodat de zaal ziet waar het om gaat. */}
+      {huidige?.hoofdprijs && hoofdFoto && (
+        <div className="teaser-groot">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={hoofdFoto} alt={`Hoofdprijs: ${huidige.label}`} />
+        </div>
+      )}
 
       <div
         className={`trekking-nummer cijferrij ${cycling ? 'cycling' : ''} ${

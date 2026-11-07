@@ -19,6 +19,7 @@ export interface Experience {
   titel: string;
   omschrijving: string | null;
   aanbieder: string | null;
+  foto_url: string | null; // teaserfoto van de prijs
   sort: number;
   created_at: string;
 }
@@ -69,6 +70,7 @@ export interface TrekkingLive {
   winnaar_lotnummer: number | null;
   winnaar_naam: string | null;
   pool_nummers: number[]; // voor de rol-animatie op de telefoons
+  prijs_foto?: string | null; // teaserfoto van de prijs die nu getrokken wordt
   bijgewerkt_op: string;
 }
 
