@@ -14,6 +14,7 @@ import type { Bekendmaking } from '@/lib/types';
 import { prijsPlekken } from '@/lib/prijzen';
 
 const ROL_MS = 3200; // spanning opbouwen vóór de naam valt
+const ROL_MS_FINALE = 6000; // de laatste (grootste) bekendmaking: langer tromgeroffel
 
 type Fase = 'wachten' | 'rollen' | 'onthuld' | 'klaar';
 
@@ -128,6 +129,7 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: P
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const totaal = onthullingen.length;
   const huidige = onthullingen[index];
+  const finale = totaal > 1 && index === totaal - 1;
   // Altijd drie vakken in beeld (plus één leeg achter de laatste), net als bij de prijzen.
   const plekken = prijsPlekken(onthullingen.map((o) => ({ ...o, sort: o.volgorde })));
   const opPlek = new Map(plekken.map((p) => [p.plek, onthullingen.find((o) => o.id === p.e.id)!]));
@@ -176,8 +178,8 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: P
       setTimeout(() => {
         setFase('onthuld');
         zendUit('onthuld', index);
-        timers.current.push(setTimeout(() => setKlaarVoorVolgende(true), onthulDuur(huidige.naam)));
-      }, ROL_MS),
+        timers.current.push(setTimeout(() => setKlaarVoorVolgende(true), onthulDuur(huidige.naam, finale)));
+      }, finale ? ROL_MS_FINALE : ROL_MS),
     );
   }
 
@@ -216,6 +218,7 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: P
           teaser={huidige.teaser_foto}
           onthulFoto={huidige.onthul_foto}
           sleutel={`${index}`}
+          finale={finale}
         />
         <div className="trekking-actions">
           {fase === 'wachten' && (
