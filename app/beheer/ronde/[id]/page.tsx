@@ -309,9 +309,9 @@ export default async function RondeBeheerPage({
                 </label>
               </div>
             )}
-            <FotoKiezer />
+            <FotoKiezer label={e.foto_url ? 'Andere foto' : undefined} />
             <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-              {e.foto_url ? 'Kies een nieuwe foto om deze te vervangen.' : 'Leden zien hem bij Meedoen en tijdens de trekking.'}
+              {e.foto_url ? 'Een nieuwe foto vervangt deze.' : 'Leden zien hem bij Meedoen en tijdens de trekking.'}
             </p>
             <div className="row-actions" style={{ marginTop: 14 }}>
               <button className="btn" type="submit">

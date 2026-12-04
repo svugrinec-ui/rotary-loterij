@@ -1435,3 +1435,15 @@ tr.ronde-actueel td a { font-weight: 700; }
 .trekking-prijzenrij .plek { min-width: 92px; font-size: 13px; color: var(--muted, #667); }
 .trekking-prijzenrij .leeg { color: var(--muted, #667); font-style: italic; }
 .trekking-subprijs { display: block; font-size: .55em; font-weight: 700; opacity: .8; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Fotokiezer (plusje zoals in de chat van de club-app) */
+.fk { margin-top: 4px; }
+.fk-rij { display: flex; align-items: center; gap: 10px; }
+.fk-plus { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--rotary-blue); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.fk-plus:hover { border-color: var(--rotary-blue); }
+.fk-plus:disabled, .fk-tekst:disabled { opacity: .5; }
+.fk-tekst { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; font-weight: 600; color: var(--rotary-blue); display: grid; gap: 1px; }
+.fk-tekst span { font-weight: 400; font-size: 13px; color: var(--muted); }
+.fk-voorbeelden { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; width: fit-content; max-width: 100%; }
+.fk-voorbeelden img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.fk-weg { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card); background: var(--ink); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; display: grid; place-items: center; }
