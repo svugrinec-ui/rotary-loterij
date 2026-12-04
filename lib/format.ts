@@ -47,3 +47,8 @@ export function tijdstipLabel(isoDate: string): string {
     timeZone: 'Europe/Amsterdam',
   }).format(d);
 }
+
+/** Naam van de plek in de prijzenrij: 0 = hoofdprijs, 1 = 2e prijs, 2 = 3e prijs, … */
+export function prijsPlek(i: number): string {
+  return i === 0 ? 'Hoofdprijs' : `${i + 1}e prijs`;
+}

@@ -153,7 +153,12 @@ export async function maakRonde(fd: FormData) {
     const foto_url = teaser instanceof File && teaser.size > 0 ? await uploadFoto(sb, teaser, 'experiences') : null;
     await sb
       .from('experiences')
-      .insert({ ronde_id: data.id, titel: experience, aanbieder, foto_url });
+      .insert({ ronde_id: data.id, titel: experience, aanbieder, foto_url, sort: 0 });
+    // Optioneel al de 2e en 3e prijs (volgorde = sort: 0 hoofdprijs, 1 = 2e, 2 = 3e).
+    const extra = [str(fd, 'prijs2'), str(fd, 'prijs3')]
+      .filter(Boolean)
+      .map((titel, i) => ({ ronde_id: data.id, titel, sort: i + 1 }));
+    if (extra.length) await sb.from('experiences').insert(extra);
   }
   revalidatePath('/beheer');
   revalidatePath('/meedoen');
@@ -212,8 +217,16 @@ export async function maakExperience(fd: FormData) {
   if (!ronde_id || !titel) return;
   const sb = serviceClient();
   const teaser = fd.get('foto');
+  // Achteraan in de rij: de eerste is de hoofdprijs, daarna 2e, 3e, … prijs.
+  const { data: laatste } = await sb
+    .from('experiences')
+    .select('sort')
+    .eq('ronde_id', ronde_id)
+    .order('sort', { ascending: false })
+    .limit(1);
   await sb.from('experiences').insert({
     ronde_id,
+    sort: laatste?.length ? (laatste[0].sort ?? 0) + 1 : 0,
     titel,
     omschrijving: str(fd, 'omschrijving') || null,
     aanbieder: str(fd, 'aanbieder') || null,

@@ -28,6 +28,15 @@ interface Props {
   betaaldeLoten: Lot[];
 }
 
+/** Eén prijs in de trekking. `label` is wat zaal en uitslag zien. */
+interface Prijs {
+  label: string;
+  plek: string;
+  titel: string | null;
+  hoofdprijs: boolean;
+  foto: string | null;
+}
+
 interface Gewonnen {
   prijs: string;
   hoofdprijs: boolean;
@@ -52,7 +61,8 @@ export default function TrekkingShow({
   // dezelfde trekking, en daarmee zijn er nooit meer prijzen dan deelnemers.
   const maxPrijzen = Math.max(1, Math.min(deelnemers, 10));
 
-  const [aantal, setAantal] = useState(Math.min(5, maxPrijzen));
+  // Standaard 5 prijzen, of meer als de commissie er al meer heeft klaargezet.
+  const [aantal, setAantal] = useState(Math.min(Math.max(5, experiences.length), maxPrijzen));
   // De hoofdprijs (experience + aanbieder) komt uit de ronde — niet bewerkbaar hier.
   const hoofdprijs = experiences[0]?.titel ?? 'Hoofdprijs';
   const aanbieder = experiences[0]?.aanbieder ?? '';
@@ -61,7 +71,7 @@ export default function TrekkingShow({
   const [fase, setFase] = useState<'setup' | 'show' | 'klaar'>('setup');
 
   // --- tijdens de show ---
-  const [prijzen, setPrijzen] = useState<{ label: string; hoofdprijs: boolean }[]>([]);
+  const [prijzen, setPrijzen] = useState<Prijs[]>([]);
   const [index, setIndex] = useState(0);
   const [pool, setPool] = useState<Lot[]>([]);
   const [winnaars, setWinnaars] = useState<Gewonnen[]>([]);
@@ -88,7 +98,7 @@ export default function TrekkingShow({
    */
   function zendUit(stand: {
     fase: 'wachten' | 'rollen' | 'onthuld' | 'klaar';
-    prijs?: { label: string; hoofdprijs: boolean };
+    prijs?: Prijs;
     prijsIndex?: number;
     prijsTotaal?: number;
     winnaar?: Lot | null;
@@ -101,7 +111,7 @@ export default function TrekkingShow({
         ronde_id: rondeId,
         fase: stand.fase,
         prijs_label: stand.prijs?.label ?? null,
-        prijs_foto: stand.prijs?.hoofdprijs ? hoofdFoto : null,
+        prijs_foto: stand.prijs?.foto ?? null,
         hoofdprijs: stand.prijs?.hoofdprijs ?? false,
         prijs_index: stand.prijsIndex ?? 0,
         prijs_totaal: stand.prijsTotaal ?? 0,
@@ -114,9 +124,20 @@ export default function TrekkingShow({
 
   function start() {
     // Onthullingsvolgorde: kleinste prijs eerst, hoofdprijs (experience) als climax.
-    const lijst: { label: string; hoofdprijs: boolean }[] = [];
-    for (let p = aantal; p >= 2; p--) lijst.push({ label: `${p}e prijs`, hoofdprijs: false });
-    lijst.push({ label: hoofdprijs, hoofdprijs: true });
+    // De 2e, 3e, … prijs heeft een naam als de commissie die vooraf invulde.
+    const lijst: Prijs[] = [];
+    for (let p = aantal; p >= 2; p--) {
+      const e = experiences[p - 1];
+      const plek = `${p}e prijs`;
+      lijst.push({
+        label: e ? `${plek}: ${e.titel}` : plek,
+        plek,
+        titel: e?.titel ?? null,
+        hoofdprijs: false,
+        foto: e?.foto_url ?? null,
+      });
+    }
+    lijst.push({ label: hoofdprijs, plek: 'Hoofdprijs', titel: hoofdprijs, hoofdprijs: true, foto: hoofdFoto });
     setPrijzen(lijst);
     setPool([...betaaldeLoten]);
     setWinnaars([]);
@@ -317,6 +338,40 @@ export default function TrekkingShow({
               )}
             </div>
 
+            {aantal > 1 && (
+              <>
+                <label style={{ marginTop: 12 }}>Overige prijzen</label>
+                <ul className="trekking-prijzenrij">
+                  {Array.from({ length: aantal - 1 }, (_, i) => {
+                    const e = experiences[i + 1];
+                    return (
+                      <li key={i}>
+                        <span className="plek">{i + 2}e prijs</span>
+                        {e?.foto_url && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img className="teaser-klein" src={e.foto_url} alt="" />
+                        )}
+                        {e ? (
+                          <span>
+                            <strong>{e.titel}</strong>
+                            {e.aanbieder && <span className="muted"> · {e.aanbieder}</span>}
+                          </span>
+                        ) : (
+                          <span className="leeg">zonder naam</span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+            {experiences.length > aantal && (
+              <p className="muted" style={{ fontSize: 14 }}>
+                Er staan {experiences.length} prijzen klaar; met {aantal} worden de laatste{' '}
+                {experiences.length - aantal === 1 ? 'prijs' : `${experiences.length - aantal} prijzen`} niet getrokken.
+              </p>
+            )}
+
             <div className="notice notice-info" style={{ marginTop: 16 }}>
               Wat jij hier trekt, verschijnt gelijk op alle telefoons in de zaal —
               met ieders eigen lotnummers erbij. Zolang de trekking loopt kan er
@@ -439,15 +494,20 @@ export default function TrekkingShow({
           <>
             <IconTrophy size={26} /> {huidige.label}
           </>
+        ) : huidige?.titel ? (
+          <>
+            <span className="trekking-subprijs">{huidige.plek}</span>
+            {huidige.titel}
+          </>
         ) : (
           huidige?.label
         )}
       </div>
-      {/* De hoofdprijs: teaserfoto in beeld, zodat de zaal ziet waar het om gaat. */}
-      {huidige?.hoofdprijs && hoofdFoto && (
+      {/* Teaserfoto in beeld, zodat de zaal ziet waar het om gaat. */}
+      {huidige?.foto && (
         <div className="teaser-groot">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={hoofdFoto} alt={`Hoofdprijs: ${huidige.label}`} />
+          <img src={huidige.foto} alt={`${huidige.plek}: ${huidige.titel ?? ''}`} />
         </div>
       )}
 

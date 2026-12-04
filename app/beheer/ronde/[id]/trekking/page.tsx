@@ -24,7 +24,7 @@ export default async function TrekkingPage({
   if (!ronde) notFound();
 
   const [{ data: exp }, { data: loten }] = await Promise.all([
-    sb.from('experiences').select('titel, aanbieder, foto_url').eq('ronde_id', id).order('sort'),
+    sb.from('experiences').select('titel, aanbieder, foto_url').eq('ronde_id', id).order('sort').order('created_at'),
     sb
       .from('loten')
       .select('lotnummer, naam')

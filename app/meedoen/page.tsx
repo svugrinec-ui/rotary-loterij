@@ -1,7 +1,7 @@
 import { publicClient } from '@/lib/supabase';
 import { maandVoortgang, doelVoorMaand, MAANDDOEL } from '@/lib/doel';
 import { maandTotalen, huidigeEnVorige } from '@/lib/opbrengst';
-import { maandLabel } from '@/lib/format';
+import { maandLabel, prijsPlek } from '@/lib/format';
 import LiveDoelMeter from '@/components/LiveDoelMeter';
 import TrekkingOfPagina from '@/components/TrekkingOfPagina';
 import type { Ronde, Experience, Winnaar, Doel } from '@/lib/types';
@@ -44,7 +44,8 @@ export default async function MeedoenPage() {
       .from('experiences')
       .select('*')
       .eq('ronde_id', ronde.id)
-      .order('sort', { ascending: true });
+      .order('sort', { ascending: true })
+      .order('created_at', { ascending: true });
     experiences = (exp as Experience[] | null) ?? [];
   }
 
@@ -86,16 +87,17 @@ export default async function MeedoenPage() {
             <h2>Dit kun je winnen</h2>
           </div>
           <div className="grid">
-            {experiences.map((e) => (
+            {experiences.map((e, i) => (
               <article className="card" key={e.id}>
                 {e.foto_url && (
                   <div className="teaser-kaart">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={e.foto_url} alt={`Teaser: ${e.titel}`} />
-                    <span className="teaser-badge">Hoofdprijs</span>
+                    <span className="teaser-badge">{prijsPlek(i)}</span>
                   </div>
                 )}
                 <div className="card-body">
+                  {(!e.foto_url && experiences.length > 1) && <div className="prijs-plek-klein">{prijsPlek(i)}</div>}
                   <h3>{e.titel}</h3>
                   {e.aanbieder && (
                     <div className="winnaar">Aangeboden door {e.aanbieder}</div>

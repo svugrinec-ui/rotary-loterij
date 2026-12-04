@@ -425,6 +425,16 @@ export default async function BeheerPagina({
               <input id="r-aanb" name="aanbieder" type="text" placeholder="Rotarian" required />
             </div>
           </div>
+          <div className="inline-form">
+            <div>
+              <label htmlFor="r-p2">2e prijs (optioneel)</label>
+              <input id="r-p2" name="prijs2" type="text" placeholder="Fles wijn, cadeaubon, …" />
+            </div>
+            <div>
+              <label htmlFor="r-p3">3e prijs (optioneel)</label>
+              <input id="r-p3" name="prijs3" type="text" placeholder="Kan ook later, op de rondepagina" />
+            </div>
+          </div>
           <label>Teaserfoto van de hoofdprijs (optioneel, kan ook later)</label>
           <FotoKiezer />
           <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>

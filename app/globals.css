@@ -1426,3 +1426,12 @@ tr.ronde-actueel td a { font-weight: 700; }
 .live-teaser.klein { max-width: 180px; }
 @keyframes teaser-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .teaser-groot img, .live-teaser img { animation: none; } }
+
+/* Plek in de prijzenrij (Hoofdprijs, 2e prijs, …) */
+.prijs-plek { margin: 0 0 10px; font-size: 15px; color: var(--rotary-blue, #17458f); }
+.prijs-plek-klein { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #8a6a00; margin-bottom: 4px; }
+.trekking-prijzenrij { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 6px; }
+.trekking-prijzenrij li { display: flex; align-items: center; gap: 10px; }
+.trekking-prijzenrij .plek { min-width: 92px; font-size: 13px; color: var(--muted, #667); }
+.trekking-prijzenrij .leeg { color: var(--muted, #667); font-style: italic; }
+.trekking-subprijs { display: block; font-size: .55em; font-weight: 700; opacity: .8; letter-spacing: .04em; text-transform: uppercase; }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
 import { isAdmin } from '@/lib/auth';
 import { serviceClient } from '@/lib/supabase';
-import { euro, maandLabel, tijdstipLabel } from '@/lib/format';
+import { euro, maandLabel, tijdstipLabel, prijsPlek } from '@/lib/format';
 import { BUNDELS } from '@/lib/bundels';
 import type { Ronde, Experience, Lot } from '@/lib/types';
 import FotoKiezer from '@/components/FotoKiezer';
@@ -42,7 +42,7 @@ export default async function RondeBeheerPage({
   if (!ronde) notFound();
 
   const [{ data: expData }, { data: lotData }] = await Promise.all([
-    sb.from('experiences').select('*').eq('ronde_id', id).order('sort'),
+    sb.from('experiences').select('*').eq('ronde_id', id).order('sort').order('created_at'),
     sb
       .from('loten')
       .select('*')
@@ -279,13 +279,14 @@ export default async function RondeBeheerPage({
       {/* ---------- Experiences ---------- */}
       <section>
         <div className="section-head">
-          <h2>Experiences</h2>
-          <span className="sub">Wat er te winnen is deze ronde</span>
+          <h2>Prijzen</h2>
+          <span className="sub">Wat er te winnen is deze ronde: de hoofdprijs wordt als laatste getrokken</span>
         </div>
-        {experiences.map((e) => (
+        {experiences.map((e, i) => (
           <form className="panel" action={wijzigExperience} key={e.id}>
             <input type="hidden" name="id" value={e.id} />
             <input type="hidden" name="ronde_id" value={ronde.id} />
+            <h3 className="prijs-plek">{i === 0 ? '🏆 ' : ''}{prijsPlek(i)}</h3>
             <div className="inline-form">
               <div>
                 <label>Titel</label>
@@ -327,18 +328,28 @@ export default async function RondeBeheerPage({
           </form>
         ))}
 
-        {experiences.length === 0 && (
+        {experiences.length < 10 && (
         <form className="panel" action={maakExperience}>
           <input type="hidden" name="ronde_id" value={ronde.id} />
-          <h3 style={{ marginTop: 0 }}>Experience toevoegen</h3>
+          <h3 style={{ marginTop: 0 }}>{prijsPlek(experiences.length)} toevoegen</h3>
+          {experiences.length > 0 && (
+            <p className="muted" style={{ marginTop: 0, fontSize: 14 }}>
+              Niet nodig: zonder naam heet hij bij de trekking gewoon &quot;{prijsPlek(experiences.length)}&quot;.
+            </p>
+          )}
           <div className="inline-form">
             <div>
               <label>Titel</label>
-              <input name="titel" type="text" placeholder="Golf Experience met Stephen" required />
+              <input
+                name="titel"
+                type="text"
+                placeholder={experiences.length === 0 ? 'Golf Experience met Stephen' : 'Fles wijn, cadeaubon, …'}
+                required
+              />
             </div>
             <div>
-              <label>Aanbieder</label>
-              <input name="aanbieder" type="text" placeholder="Lid" required />
+              <label>Aanbieder{experiences.length > 0 ? ' (optioneel)' : ''}</label>
+              <input name="aanbieder" type="text" placeholder="Lid" required={experiences.length === 0} />
             </div>
           </div>
           <label>Omschrijving</label>
