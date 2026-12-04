@@ -8,7 +8,7 @@ export interface LogRegel {
 }
 
 /** Vastleggen dat er een melding is verstuurd (lukt dat niet, dan gaat het versturen gewoon door). */
-export async function logMelding(rondeId: string, soort: 'loten' | 'trekking', handmatig: boolean, aantal: number) {
+export async function logMelding(rondeId: string, soort: 'loten' | 'trekking' | 'bekendmaking', handmatig: boolean, aantal: number) {
   try {
     await serviceClient().from('meldingen_log').insert({ ronde_id: rondeId, soort, handmatig, aantal });
   } catch {

@@ -18,6 +18,14 @@ interface Body {
   winnaar_lotnummer?: number | null;
   winnaar_naam?: string | null;
   pool_nummers?: number[];
+  soort?: string;
+  onthul_foto?: string | null;
+}
+
+/** Alleen foto's uit onze eigen opslag, geen willekeurig adres. */
+function eigenFoto(url: unknown): string | null {
+  const basis = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return typeof url === 'string' && !!basis && url.startsWith(`${basis}/storage/v1/object/public/fotos/`) ? url : null;
 }
 
 /**
@@ -48,12 +56,10 @@ export async function POST(req: Request) {
     fase,
     prijs_label: body.prijs_label ?? null,
     // Alleen een foto uit onze eigen opslag als teaser, geen willekeurig adres.
-    prijs_foto:
-      typeof body.prijs_foto === 'string' &&
-      !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      body.prijs_foto.startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/fotos/`)
-        ? body.prijs_foto
-        : null,
+    prijs_foto: eigenFoto(body.prijs_foto),
+    soort: body.soort === 'bekendmaking' ? 'bekendmaking' : 'trekking',
+    // De geheime foto alleen bij de onthulling zelf; daarvoor nooit naar de telefoons.
+    onthul_foto: fase === 'onthuld' ? eigenFoto(body.onthul_foto) : null,
     prijs_index: Number(body.prijs_index ?? 0),
     prijs_totaal: Number(body.prijs_totaal ?? 0),
     hoofdprijs: Boolean(body.hoofdprijs),

@@ -544,3 +544,84 @@ export async function verwijderDoel(fd: FormData) {
   revalidatePath('/goede-doelen');
   revalidatePath('/');
 }
+
+// ---------- Bekendmaking ----------
+// Vooraf vastgelegde onthullingen (bijv. de nieuwe voorzitter). Alleen de server leest en
+// schrijft de tabel; namen en geheime foto's komen pas bij het onthullen naar de telefoons.
+async function bekendmakingFotos(sb: SupabaseClient, fd: FormData) {
+  const uit: Record<string, string | null> = {};
+  for (const veld of ['teaser_foto', 'onthul_foto'] as const) {
+    const f = fd.get(veld);
+    if (f instanceof File && f.size > 0) {
+      const url = await uploadFoto(sb, f, 'bekendmaking');
+      if (url) uit[veld] = url;
+    } else if (str(fd, `${veld}_weg`) === '1') {
+      uit[veld] = null;
+    }
+  }
+  return uit;
+}
+
+export async function maakBekendmaking(fd: FormData) {
+  await assertAdmin();
+  const ronde_id = str(fd, 'ronde_id');
+  const rol = str(fd, 'rol');
+  const naam = str(fd, 'naam');
+  if (!ronde_id || !rol || !naam) return;
+  const sb = serviceClient();
+  const { data: laatste } = await sb
+    .from('bekendmakingen')
+    .select('volgorde')
+    .eq('ronde_id', ronde_id)
+    .order('volgorde', { ascending: false })
+    .limit(1);
+  await sb.from('bekendmakingen').insert({
+    ronde_id,
+    rol,
+    naam,
+    volgorde: laatste?.length ? (laatste[0].volgorde ?? 0) + 1 : 0,
+    ...(await bekendmakingFotos(sb, fd)),
+  });
+  revalidatePath(`/beheer/ronde/${ronde_id}/bekendmaking`);
+}
+
+export async function wijzigBekendmaking(fd: FormData) {
+  await assertAdmin();
+  const id = str(fd, 'id');
+  const ronde_id = str(fd, 'ronde_id');
+  const rol = str(fd, 'rol');
+  const naam = str(fd, 'naam');
+  if (!id || !rol || !naam) return;
+  const sb = serviceClient();
+  await sb
+    .from('bekendmakingen')
+    .update({ rol, naam, ...(await bekendmakingFotos(sb, fd)) })
+    .eq('id', id);
+  revalidatePath(`/beheer/ronde/${ronde_id}/bekendmaking`);
+}
+
+export async function verplaatsBekendmaking(fd: FormData) {
+  await assertAdmin();
+  const id = str(fd, 'id');
+  const ronde_id = str(fd, 'ronde_id');
+  const richting = str(fd, 'richting') === 'op' ? -1 : 1;
+  if (!id || !ronde_id) return;
+  const sb = serviceClient();
+  const { data } = await sb.from('bekendmakingen').select('id').eq('ronde_id', ronde_id).order('volgorde').order('created_at');
+  const ids = ((data ?? []) as { id: string }[]).map((r) => r.id);
+  const i = ids.indexOf(id);
+  const j = i + richting;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  await Promise.all(ids.map((rid, volgorde) => sb.from('bekendmakingen').update({ volgorde }).eq('id', rid)));
+  revalidatePath(`/beheer/ronde/${ronde_id}/bekendmaking`);
+}
+
+export async function verwijderBekendmaking(fd: FormData) {
+  await assertAdmin();
+  const id = str(fd, 'id');
+  const ronde_id = str(fd, 'ronde_id');
+  if (!id) return;
+  await serviceClient().from('bekendmakingen').delete().eq('id', id);
+  revalidatePath(`/beheer/ronde/${ronde_id}/bekendmaking`);
+}

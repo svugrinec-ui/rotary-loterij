@@ -41,7 +41,7 @@ export async function zetDemoTerug(): Promise<{ sync: string }> {
   const sb = serviceClient();
   const alles = '00000000-0000-0000-0000-000000000000';
 
-  for (const tabel of ['trekking_live', 'loten', 'experiences', 'winnaars']) {
+  for (const tabel of ['trekking_live', 'bekendmakingen', 'loten', 'experiences', 'winnaars']) {
     await ok(sb.from(tabel).delete().neq(tabel === 'trekking_live' ? 'ronde_id' : 'id', alles));
   }
   await ok(sb.from('rondes').delete().neq('id', alles));

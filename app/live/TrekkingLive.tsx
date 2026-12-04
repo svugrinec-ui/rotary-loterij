@@ -23,7 +23,7 @@ export default function TrekkingLivePagina({ start, startRondeNaam }: Props) {
     return (
       <div className="live-wacht">
         <div className="live-badge">Live</div>
-        <h1>Nog geen trekking bezig</h1>
+        <h1>Nog niets live</h1>
         <p className="muted">
           Zodra de commissie begint met trekken, verschijnt het hier
           automatisch — je hoeft deze pagina niet te verversen. Het komt ook in

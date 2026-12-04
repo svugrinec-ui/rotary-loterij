@@ -71,7 +71,22 @@ export interface TrekkingLive {
   winnaar_naam: string | null;
   pool_nummers: number[]; // voor de rol-animatie op de telefoons
   prijs_foto?: string | null; // teaserfoto van de prijs die nu getrokken wordt
+  /** 'trekking' (loten) of 'bekendmaking' (vooraf vastgelegde onthulling). */
+  soort?: 'trekking' | 'bekendmaking' | null;
+  /** Bekendmaking: de geheime foto, pas gevuld zodra de naam onthuld is. */
+  onthul_foto?: string | null;
   bijgewerkt_op: string;
+}
+
+/** Bekendmaking: één onthulling (rol + naam), alleen leesbaar voor de server. */
+export interface Bekendmaking {
+  id: string;
+  ronde_id: string;
+  volgorde: number;
+  rol: string;
+  naam: string;
+  teaser_foto: string | null;
+  onthul_foto: string | null;
 }
 
 export interface Instellingen {

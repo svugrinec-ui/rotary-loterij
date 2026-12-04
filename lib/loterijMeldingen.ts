@@ -138,3 +138,23 @@ export async function trekkingMelding(
     viaLoterij,
   };
 }
+
+/**
+ * 3. "De bekendmaking begint zo": naar álle leden (met loterijmeldingen aan) via de club-app,
+ *    en naar iedereen met meldingen in de loterij-app die de club-app niet bereikte.
+ *    Bewust zonder te verklappen wat er bekendgemaakt wordt.
+ */
+export async function bekendmakingMelding(
+  rondeId: string,
+): Promise<{ aantal: number; viaClub: number; viaLoterij: number }> {
+  const bereikt = await meldViaClubApp({ soort: 'bekendmaking' });
+  const overig = (await actieveAbonnementen()).filter(nietAlBereikt(bereikt));
+  const viaLoterij = await stuurPush(overig, {
+    titel: 'Zo meteen: een bekendmaking 🎉',
+    tekst: 'Pak de app erbij en kijk live mee. Wie wordt het?',
+    url: '/live',
+    tag: `bekendmaking-${rondeId}`,
+  });
+  await logMelding(rondeId, 'bekendmaking', true, bereikt.length + viaLoterij);
+  return { aantal: bereikt.length + viaLoterij, viaClub: bereikt.length, viaLoterij };
+}

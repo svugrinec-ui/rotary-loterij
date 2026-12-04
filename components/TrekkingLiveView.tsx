@@ -9,6 +9,7 @@ import CijferNummer from '@/components/CijferNummer';
 import { kanNogWinnen, useCijferOnthulling } from '@/lib/cijferReveal';
 import { bewaarMijnLoten, type MijnLoten } from '@/lib/mijnLoten';
 import type { TrekkingLive } from '@/lib/types';
+import BekendmakingBeeld from '@/components/BekendmakingBeeld';
 
 interface Props {
   stand: TrekkingLive;
@@ -24,7 +25,34 @@ interface Props {
  * lotnummers van deze bezoeker. Wordt zowel in het overlay (op elke pagina)
  * als op /live gebruikt.
  */
-export default function TrekkingLiveView({
+export default function TrekkingLiveView(props: Props) {
+  // Een bekendmaking gebruikt dezelfde live-route, maar zonder loten.
+  if (props.stand.soort === 'bekendmaking') return <BekendmakingLive stand={props.stand} />;
+  return <LotenLive {...props} />;
+}
+
+function BekendmakingLive({ stand }: { stand: TrekkingLive }) {
+  return (
+    <div className="live-show bm-live">
+      <div className="live-kop">
+        <span className="live-badge">Live</span>
+        <span className="live-ronde">Bekendmaking</span>
+      </div>
+      <BekendmakingBeeld
+        fase={stand.fase}
+        rol={stand.prijs_label}
+        index={stand.prijs_index}
+        totaal={stand.prijs_totaal}
+        naam={stand.fase === 'onthuld' ? stand.winnaar_naam : null}
+        teaser={stand.prijs_foto ?? null}
+        onthulFoto={stand.onthul_foto ?? null}
+        sleutel={`${stand.prijs_index}`}
+      />
+    </div>
+  );
+}
+
+function LotenLive({
   stand,
   rondeNaam,
   rol,

@@ -94,8 +94,24 @@ create table if not exists loterij_demo.trekking_live (
   winnaar_naam      text,
   pool_nummers      int[] not null default '{}',
   prijs_foto        text,  -- teaserfoto van de prijs die nu getrokken wordt
+  soort             text not null default 'trekking',  -- 'trekking' of 'bekendmaking'
+  onthul_foto       text,  -- bekendmaking: geheime foto, pas gevuld bij het onthullen
   bijgewerkt_op     timestamptz not null default now()
 );
+
+-- Bekendmaking: vooraf vastgelegde onthulling (namen + geheime foto's). Alleen de server
+-- leest deze tabel (RLS aan, geen policies, geen grants voor anon).
+create table if not exists loterij_demo.bekendmakingen (
+  id           uuid primary key default gen_random_uuid(),
+  ronde_id     uuid not null references loterij_demo.rondes(id) on delete cascade,
+  volgorde     int not null default 0,
+  rol          text not null,
+  naam         text not null,
+  teaser_foto  text,
+  onthul_foto  text,
+  created_at   timestamptz not null default now()
+);
+create index if not exists bekendmakingen_ronde_idx on loterij_demo.bekendmakingen (ronde_id);
 
 create index if not exists loten_ronde_idx    on loterij_demo.loten (ronde_id);
 create index if not exists exp_ronde_idx      on loterij_demo.experiences (ronde_id);
@@ -104,6 +120,7 @@ create index if not exists winnaars_maand_idx on loterij_demo.winnaars (maand de
 -- Rechten: zoals in public (anon leest, service_role schrijft; RLS beperkt anon).
 grant select on all tables in schema loterij_demo to anon, authenticated;
 grant all on all tables in schema loterij_demo to service_role;
+revoke all on loterij_demo.bekendmakingen from anon, authenticated;
 
 alter table loterij_demo.rondes        enable row level security;
 alter table loterij_demo.experiences   enable row level security;
@@ -112,6 +129,7 @@ alter table loterij_demo.winnaars      enable row level security;
 alter table loterij_demo.doelen        enable row level security;
 alter table loterij_demo.instellingen  enable row level security;
 alter table loterij_demo.trekking_live enable row level security;
+alter table loterij_demo.bekendmakingen enable row level security;
 
 drop policy if exists "winnaars publiek leesbaar" on loterij_demo.winnaars;
 create policy "winnaars publiek leesbaar" on loterij_demo.winnaars for select using (gepubliceerd = true);
@@ -183,3 +201,7 @@ alter table loterij_demo.meldingen_log enable row level security;
 -- Teaserfoto's (7 november 2026): voor bestaande databases.
 alter table loterij_demo.experiences   add column if not exists foto_url text;
 alter table loterij_demo.trekking_live add column if not exists prijs_foto text;
+
+-- Bekendmaking (december 2026) voor bestaande databases.
+alter table loterij_demo.trekking_live add column if not exists soort text not null default 'trekking';
+alter table loterij_demo.trekking_live add column if not exists onthul_foto text;

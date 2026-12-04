@@ -127,6 +127,9 @@ export default async function RondeBeheerPage({
           </span>
         </h1>
         <div className="row-actions">
+          <Link className="btn btn-ghost btn-sm" href={`/beheer/ronde/${ronde.id}/bekendmaking`}>
+            🎉 Bekendmaking
+          </Link>
           {ronde.status === 'open' ? (
             <form action={zetRondeStatus}>
               <input type="hidden" name="id" value={ronde.id} />
