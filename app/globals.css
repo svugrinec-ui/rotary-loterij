@@ -1447,3 +1447,4 @@ tr.ronde-actueel td a { font-weight: 700; }
 .fk-voorbeelden { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; width: fit-content; max-width: 100%; }
 .fk-voorbeelden img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
 .fk-weg { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--card); background: var(--ink); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.prijs-leeg { border-style: dashed; background: transparent; box-shadow: none; }

@@ -8,6 +8,7 @@ import FotoKiezer from '@/components/FotoKiezer';
 import CijferNummer from '@/components/CijferNummer';
 import { CIJFER_MS } from '@/lib/cijferReveal';
 import TrekkingAankondigen from './TrekkingAankondigen';
+import { prijsOpPlek, prijsPlekken } from '@/lib/prijzen';
 
 interface Lot {
   lotnummer: number;
@@ -18,6 +19,7 @@ interface Experience {
   titel: string;
   aanbieder: string | null;
   foto_url?: string | null;
+  sort?: number | null;
 }
 
 interface Props {
@@ -62,12 +64,15 @@ export default function TrekkingShow({
   const maxPrijzen = Math.max(1, Math.min(deelnemers, 10));
 
   // Standaard 5 prijzen, of meer als de commissie er al meer heeft klaargezet.
-  const [aantal, setAantal] = useState(Math.min(Math.max(5, experiences.length), maxPrijzen));
+  // Prijzen op hun plek (0 = hoofdprijs, 1 = 2e prijs, …); lege plekken heten gewoon "4e prijs".
+  const hoogstePlek = prijsPlekken(experiences).at(-1)?.plek ?? 0;
+  const [aantal, setAantal] = useState(Math.min(Math.max(5, hoogstePlek + 1), maxPrijzen));
+  const hoofd = prijsOpPlek(experiences, 0) ?? experiences[0];
   // De hoofdprijs (experience + aanbieder) komt uit de ronde — niet bewerkbaar hier.
-  const hoofdprijs = experiences[0]?.titel ?? 'Hoofdprijs';
-  const aanbieder = experiences[0]?.aanbieder ?? '';
+  const hoofdprijs = hoofd?.titel ?? 'Hoofdprijs';
+  const aanbieder = hoofd?.aanbieder ?? '';
   // Teaserfoto van de hoofdprijs: in beeld (en op de telefoons) zodra de hoofdprijs aan de beurt is.
-  const hoofdFoto = experiences[0]?.foto_url ?? null;
+  const hoofdFoto = hoofd?.foto_url ?? null;
   const [fase, setFase] = useState<'setup' | 'show' | 'klaar'>('setup');
 
   // --- tijdens de show ---
@@ -127,7 +132,7 @@ export default function TrekkingShow({
     // De 2e, 3e, … prijs heeft een naam als de commissie die vooraf invulde.
     const lijst: Prijs[] = [];
     for (let p = aantal; p >= 2; p--) {
-      const e = experiences[p - 1];
+      const e = prijsOpPlek(experiences, p - 1);
       const plek = `${p}e prijs`;
       lijst.push({
         label: e ? `${plek}: ${e.titel}` : plek,
@@ -343,7 +348,7 @@ export default function TrekkingShow({
                 <label style={{ marginTop: 12 }}>Overige prijzen</label>
                 <ul className="trekking-prijzenrij">
                   {Array.from({ length: aantal - 1 }, (_, i) => {
-                    const e = experiences[i + 1];
+                    const e = prijsOpPlek(experiences, i + 1);
                     return (
                       <li key={i}>
                         <span className="plek">{i + 2}e prijs</span>
@@ -365,10 +370,10 @@ export default function TrekkingShow({
                 </ul>
               </>
             )}
-            {experiences.length > aantal && (
+            {hoogstePlek + 1 > aantal && (
               <p className="muted" style={{ fontSize: 14 }}>
-                Er staan {experiences.length} prijzen klaar; met {aantal} worden de laatste{' '}
-                {experiences.length - aantal === 1 ? 'prijs' : `${experiences.length - aantal} prijzen`} niet getrokken.
+                Er staan prijzen klaar tot en met de {hoogstePlek + 1}e; met {aantal} prijzen worden de
+                laatste niet getrokken.
               </p>
             )}
 

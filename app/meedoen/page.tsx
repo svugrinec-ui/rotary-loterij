@@ -2,6 +2,7 @@ import { publicClient } from '@/lib/supabase';
 import { maandVoortgang, doelVoorMaand, MAANDDOEL } from '@/lib/doel';
 import { maandTotalen, huidigeEnVorige } from '@/lib/opbrengst';
 import { maandLabel, prijsPlek } from '@/lib/format';
+import { prijsPlekken } from '@/lib/prijzen';
 import LiveDoelMeter from '@/components/LiveDoelMeter';
 import TrekkingOfPagina from '@/components/TrekkingOfPagina';
 import type { Ronde, Experience, Winnaar, Doel } from '@/lib/types';
@@ -87,7 +88,7 @@ export default async function MeedoenPage() {
             <h2>Dit kun je winnen</h2>
           </div>
           <div className="grid">
-            {experiences.map((e, i) => (
+            {prijsPlekken(experiences).map(({ e, plek: i }) => (
               <article className="card" key={e.id}>
                 {e.foto_url && (
                   <div className="teaser-kaart">

@@ -3,6 +3,7 @@ import { redirect, notFound } from 'next/navigation';
 import { isAdmin } from '@/lib/auth';
 import { serviceClient } from '@/lib/supabase';
 import { euro, maandLabel, tijdstipLabel, prijsPlek } from '@/lib/format';
+import { prijsPlekken, prijsOpPlek } from '@/lib/prijzen';
 import { BUNDELS } from '@/lib/bundels';
 import type { Ronde, Experience, Lot } from '@/lib/types';
 import FotoKiezer from '@/components/FotoKiezer';
@@ -51,6 +52,9 @@ export default async function RondeBeheerPage({
   ]);
 
   const experiences = (expData as Experience[] | null) ?? [];
+  // Altijd hoofdprijs, 2e en 3e prijs in beeld, plus één lege plek achter de laatste.
+  const plekken = prijsPlekken(experiences);
+  const aantalPlekken = Math.min(10, Math.max(3, (plekken.at(-1)?.plek ?? -1) + 2));
   const loten = (lotData as Lot[] | null) ?? [];
   const betaald = loten.filter((l) => l.betaald);
   const open = loten.length - betaald.length;
@@ -282,87 +286,14 @@ export default async function RondeBeheerPage({
           <h2>Prijzen</h2>
           <span className="sub">Wat er te winnen is deze ronde: de hoofdprijs wordt als laatste getrokken</span>
         </div>
-        {experiences.map((e, i) => (
-          <form className="panel" action={wijzigExperience} key={e.id}>
-            <input type="hidden" name="id" value={e.id} />
-            <input type="hidden" name="ronde_id" value={ronde.id} />
-            <h3 className="prijs-plek">{i === 0 ? '🏆 ' : ''}{prijsPlek(i)}</h3>
-            <div className="inline-form">
-              <div>
-                <label>Titel</label>
-                <input name="titel" type="text" defaultValue={e.titel} required />
-              </div>
-              <div>
-                <label>Aanbieder</label>
-                <input name="aanbieder" type="text" defaultValue={e.aanbieder ?? ''} />
-              </div>
-            </div>
-            <label>Omschrijving</label>
-            <input name="omschrijving" type="text" defaultValue={e.omschrijving ?? ''} />
-            <label>Teaserfoto</label>
-            {e.foto_url && (
-              <div className="teaser-huidig">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={e.foto_url} alt={`Teaser: ${e.titel}`} />
-                <label className="teaser-weg">
-                  <input type="checkbox" name="foto_weg" value="1" /> Foto weghalen
-                </label>
-              </div>
-            )}
-            <FotoKiezer label={e.foto_url ? 'Andere foto' : undefined} />
-            <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-              {e.foto_url ? 'Een nieuwe foto vervangt deze.' : 'Leden zien hem bij Meedoen en tijdens de trekking.'}
-            </p>
-            <div className="row-actions" style={{ marginTop: 14 }}>
-              <button className="btn" type="submit">
-                Opslaan
-              </button>
-              <button
-                className="btn btn-danger btn-sm"
-                formAction={verwijderExperience}
-                formNoValidate
-              >
-                Verwijder
-              </button>
-            </div>
-          </form>
-        ))}
-
-        {experiences.length < 10 && (
-        <form className="panel" action={maakExperience}>
-          <input type="hidden" name="ronde_id" value={ronde.id} />
-          <h3 style={{ marginTop: 0 }}>{prijsPlek(experiences.length)} toevoegen</h3>
-          {experiences.length > 0 && (
-            <p className="muted" style={{ marginTop: 0, fontSize: 14 }}>
-              Niet nodig: zonder naam heet hij bij de trekking gewoon &quot;{prijsPlek(experiences.length)}&quot;.
-            </p>
-          )}
-          <div className="inline-form">
-            <div>
-              <label>Titel</label>
-              <input
-                name="titel"
-                type="text"
-                placeholder={experiences.length === 0 ? 'Golf Experience met Stephen' : 'Fles wijn, cadeaubon, …'}
-                required
-              />
-            </div>
-            <div>
-              <label>Aanbieder{experiences.length > 0 ? ' (optioneel)' : ''}</label>
-              <input name="aanbieder" type="text" placeholder="Lid" required={experiences.length === 0} />
-            </div>
-          </div>
-          <label>Omschrijving</label>
-          <input name="omschrijving" type="text" />
-          <label>Teaserfoto (optioneel)</label>
-          <FotoKiezer />
-          <div style={{ marginTop: 14 }}>
-            <button className="btn" type="submit">
-              Toevoegen
-            </button>
-          </div>
-        </form>
-        )}
+        {Array.from({ length: aantalPlekken }, (_, plek) => {
+          const e = prijsOpPlek(experiences, plek);
+          return e ? (
+            <PrijsBewerken key={e.id} e={e} plek={plek} rondeId={ronde.id} />
+          ) : (
+            <PrijsToevoegen key={`plek-${plek}`} plek={plek} rondeId={ronde.id} />
+          );
+        })}
       </section>
 
       {/* ---------- Verwijderen (alleen voor testrondes) ---------- */}
@@ -389,5 +320,93 @@ export default async function RondeBeheerPage({
         </div>
       </details>
     </>
+  );
+}
+
+function PrijsBewerken({ e, plek, rondeId }: { e: Experience; plek: number; rondeId: string }) {
+  return (
+    <form className="panel" action={wijzigExperience}>
+      <input type="hidden" name="id" value={e.id} />
+      <input type="hidden" name="ronde_id" value={rondeId} />
+      <h3 className="prijs-plek">{plek === 0 ? '🏆 ' : ''}{prijsPlek(plek)}</h3>
+      <div className="inline-form">
+        <div>
+          <label>Titel</label>
+          <input name="titel" type="text" defaultValue={e.titel} required />
+        </div>
+        <div>
+          <label>Aanbieder</label>
+          <input name="aanbieder" type="text" defaultValue={e.aanbieder ?? ''} />
+        </div>
+      </div>
+      <label>Omschrijving</label>
+      <input name="omschrijving" type="text" defaultValue={e.omschrijving ?? ''} />
+      <label>Teaserfoto</label>
+      {e.foto_url && (
+        <div className="teaser-huidig">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={e.foto_url} alt={`Teaser: ${e.titel}`} />
+          <label className="teaser-weg">
+            <input type="checkbox" name="foto_weg" value="1" /> Foto weghalen
+          </label>
+        </div>
+      )}
+      <FotoKiezer label={e.foto_url ? 'Andere foto' : undefined} />
+      <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
+        {e.foto_url ? 'Een nieuwe foto vervangt deze.' : 'Leden zien hem bij Meedoen en tijdens de trekking.'}
+      </p>
+      <div className="row-actions" style={{ marginTop: 14 }}>
+        <button className="btn" type="submit">
+          Opslaan
+        </button>
+        <button
+          className="btn btn-danger btn-sm"
+          formAction={verwijderExperience}
+          formNoValidate
+        >
+          Verwijder
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function PrijsToevoegen({ plek, rondeId }: { plek: number; rondeId: string }) {
+  const hoofd = plek === 0;
+  return (
+    <form className="panel prijs-leeg" action={maakExperience}>
+      <input type="hidden" name="ronde_id" value={rondeId} />
+      <input type="hidden" name="sort" value={plek} />
+      <h3 className="prijs-plek">{hoofd ? '🏆 ' : ''}{prijsPlek(plek)}</h3>
+      {!hoofd && (
+        <p className="muted" style={{ marginTop: 0, fontSize: 14 }}>
+          Nog leeg. Zonder naam heet hij bij de trekking gewoon &quot;{prijsPlek(plek)}&quot;.
+        </p>
+      )}
+      <div className="inline-form">
+        <div>
+          <label>Titel</label>
+          <input
+            name="titel"
+            type="text"
+            placeholder={hoofd ? 'Golf Experience met Stephen' : 'Fles wijn, cadeaubon, …'}
+            required
+          />
+        </div>
+        <div>
+          <label>Aanbieder{hoofd ? '' : ' (optioneel)'}</label>
+          <input name="aanbieder" type="text" placeholder="Lid" required={hoofd} />
+        </div>
+      </div>
+      <label>Omschrijving</label>
+      <input name="omschrijving" type="text" />
+      <label>Teaserfoto (optioneel)</label>
+      <FotoKiezer />
+      <div style={{ marginTop: 14 }}>
+        <button className="btn" type="submit">
+          {prijsPlek(plek)} opslaan
+        </button>
+      </div>
+    </form>
   );
 }
