@@ -11,6 +11,7 @@ import {
   verwijderBekendmaking,
 } from '@/lib/actions';
 import type { Bekendmaking } from '@/lib/types';
+import { prijsPlekken } from '@/lib/prijzen';
 
 const ROL_MS = 3200; // spanning opbouwen vóór de naam valt
 
@@ -90,6 +91,35 @@ function Fotos({ b }: { b?: Bekendmaking }) {
   );
 }
 
+function LeegVak({ plek, rondeId }: { plek: number; rondeId: string }) {
+  return (
+    <form className="panel prijs-leeg" action={maakBekendmaking}>
+      <input type="hidden" name="ronde_id" value={rondeId} />
+      <input type="hidden" name="volgorde" value={plek} />
+      <h3 className="prijs-plek">Bekendmaking {plek + 1}</h3>
+      <p className="muted" style={{ marginTop: 0, fontSize: 14 }}>
+        Nog leeg. Lege vakken worden overgeslagen.
+      </p>
+      <div className="inline-form">
+        <div>
+          <label>Rol (zichtbaar vooraf)</label>
+          <input name="rol" type="text" placeholder={plek === 0 ? 'Nieuwe voorzitter' : 'Nieuwe secretaris, penningmeester, …'} required />
+        </div>
+        <div>
+          <label>🔒 Naam (geheim)</label>
+          <input name="naam" type="text" placeholder="Voor- en achternaam" required />
+        </div>
+      </div>
+      <Fotos />
+      <div style={{ marginTop: 14 }}>
+        <button className="btn" type="submit">
+          Bekendmaking {plek + 1} opslaan
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: Props) {
   const [bezig, setBezig] = useState(false);
   const [index, setIndex] = useState(0);
@@ -98,6 +128,10 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: P
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const totaal = onthullingen.length;
   const huidige = onthullingen[index];
+  // Altijd drie vakken in beeld (plus één leeg achter de laatste), net als bij de prijzen.
+  const plekken = prijsPlekken(onthullingen.map((o) => ({ ...o, sort: o.volgorde })));
+  const opPlek = new Map(plekken.map((p) => [p.plek, onthullingen.find((o) => o.id === p.e.id)!]));
+  const aantalVakken = Math.min(20, Math.max(3, (plekken.at(-1)?.plek ?? -1) + 2));
 
   function zendUit(f: Fase, i: number) {
     const b = onthullingen[i];
@@ -221,13 +255,17 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: P
           <span className="sub">In deze volgorde; zet de grootste als laatste</span>
         </div>
 
-        {onthullingen.map((b, i) => (
-          <form className="panel" action={wijzigBekendmaking} key={b.id}>
+        {Array.from({ length: aantalVakken }, (_, plek) => {
+          const b = opPlek.get(plek);
+          if (!b) return <LeegVak key={`leeg-${plek}`} plek={plek} rondeId={rondeId} />;
+          const i = onthullingen.indexOf(b);
+          return (
+            <form className="panel" action={wijzigBekendmaking} key={b.id}>
             <input type="hidden" name="id" value={b.id} />
             <input type="hidden" name="ronde_id" value={rondeId} />
             <div className="bm-beheer-kop">
               <h3 className="prijs-plek">
-                {i + 1}. {b.rol}
+                Bekendmaking {plek + 1} · {b.rol}
               </h3>
               <div className="row-actions">
                 <button className="btn btn-ghost btn-sm" formAction={verplaatsBekendmaking} name="richting" value="op" disabled={i === 0} formNoValidate aria-label="Eerder">
@@ -265,28 +303,8 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: P
               </button>
             </div>
           </form>
-        ))}
-
-        <form className="panel prijs-leeg" action={maakBekendmaking}>
-          <input type="hidden" name="ronde_id" value={rondeId} />
-          <h3 className="prijs-plek">{totaal === 0 ? 'Eerste onthulling' : 'Onthulling toevoegen'}</h3>
-          <div className="inline-form">
-            <div>
-              <label>Rol (zichtbaar vooraf)</label>
-              <input name="rol" type="text" placeholder="Nieuwe voorzitter" required />
-            </div>
-            <div>
-              <label>🔒 Naam (geheim)</label>
-              <input name="naam" type="text" placeholder="Voor- en achternaam" required />
-            </div>
-          </div>
-          <Fotos />
-          <div style={{ marginTop: 14 }}>
-            <button className="btn" type="submit">
-              Toevoegen
-            </button>
-          </div>
-        </form>
+          );
+        })}
       </section>
 
       {totaal > 0 && (

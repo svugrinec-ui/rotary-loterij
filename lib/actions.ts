@@ -569,17 +569,23 @@ export async function maakBekendmaking(fd: FormData) {
   const naam = str(fd, 'naam');
   if (!ronde_id || !rol || !naam) return;
   const sb = serviceClient();
-  const { data: laatste } = await sb
-    .from('bekendmakingen')
-    .select('volgorde')
-    .eq('ronde_id', ronde_id)
-    .order('volgorde', { ascending: false })
-    .limit(1);
+  // Plek uit het formulier (vak 1, 2, 3 …), anders achteraan.
+  const gevraagd = Number.parseInt(str(fd, 'volgorde'), 10);
+  let volgorde = Number.isInteger(gevraagd) && gevraagd >= 0 && gevraagd < 20 ? gevraagd : -1;
+  if (volgorde < 0) {
+    const { data: laatste } = await sb
+      .from('bekendmakingen')
+      .select('volgorde')
+      .eq('ronde_id', ronde_id)
+      .order('volgorde', { ascending: false })
+      .limit(1);
+    volgorde = laatste?.length ? (laatste[0].volgorde ?? 0) + 1 : 0;
+  }
   await sb.from('bekendmakingen').insert({
     ronde_id,
     rol,
     naam,
-    volgorde: laatste?.length ? (laatste[0].volgorde ?? 0) + 1 : 0,
+    volgorde,
     ...(await bekendmakingFotos(sb, fd)),
   });
   revalidatePath(`/beheer/ronde/${ronde_id}/bekendmaking`);
