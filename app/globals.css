@@ -1488,6 +1488,15 @@ tr.ronde-actueel td a { font-weight: 700; }
 .bm-finale .bm-achter { border-width: 4px; box-shadow: 0 0 0 6px rgba(247,168,27,.25), 0 0 60px rgba(247,168,27,.6); }
 .bm-spanning .bm-foto { animation: bmTril .12s linear infinite; }
 .bm-spanning .bm-flits { color: var(--rotary-gold); }
+.bm-pot { min-height: clamp(64px, 12vw, 110px); display: flex; align-items: center; justify-content: center; perspective: 600px; }
+.bm-briefje {
+  background: #fffdf5; color: var(--rotary-blue, #17458f); border-radius: 6px; padding: .35em .9em;
+  font-size: clamp(24px, 5.5vw, 52px); font-weight: 800; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35); transform: rotate(var(--draai, 0deg));
+  animation: bmBriefje .18s ease-out both;
+}
+.bm-finale .bm-briefje { box-shadow: 0 0 0 3px var(--rotary-gold), 0 8px 26px rgba(247,168,27,.45); }
+@keyframes bmBriefje { from { opacity: 0; transform: translateY(18px) rotateX(55deg) rotate(var(--draai, 0deg)); } to { opacity: 1; transform: rotate(var(--draai, 0deg)); } }
 @keyframes bmTril { 0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-2px,1px) rotate(-.6deg); } 50% { transform: translate(2px,-1px) rotate(.6deg); } 75% { transform: translate(-1px,-1px) rotate(-.3deg); } 100% { transform: translate(1px,1px) rotate(.3deg); } }
 .bm-finale .bm-naam { font-size: clamp(42px, 10vw, 104px); animation: bmGlans 1.8s ease-in-out 1.5s infinite; }
 .bm-finale .bm-naam span { color: #ffc93c; text-shadow: 0 0 22px rgba(247,168,27,.75), 0 3px 0 #b86f00; }
@@ -1506,4 +1515,5 @@ tr.ronde-actueel td a { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .bm-finale::before, .bm-groot-moment, .bm-spanning .bm-foto, .bm-finale .bm-naam { animation: none; }
   .bm-vuurwerk, .bm-flits-wit { display: none; }
+  .bm-briefje { animation: none; }
 }

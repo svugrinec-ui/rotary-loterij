@@ -3,6 +3,7 @@ import { isAdmin } from '@/lib/auth';
 import { serviceClient } from '@/lib/supabase';
 import type { Bekendmaking, Ronde } from '@/lib/types';
 import BekendmakingShow from './BekendmakingShow';
+import { haalLedenNamen } from '@/lib/platformMelding';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,7 @@ export default async function BekendmakingPage({ params }: { params: Promise<{ i
   const ronde = rondeData as Ronde | null;
   if (!ronde) notFound();
 
+  const ledenNamen = await haalLedenNamen();
   const { data } = await sb
     .from('bekendmakingen')
     .select('*')
@@ -31,6 +33,7 @@ export default async function BekendmakingPage({ params }: { params: Promise<{ i
       rondeId={ronde.id}
       rondeNaam={ronde.naam}
       onthullingen={(data as Bekendmaking[] | null) ?? []}
+      ledenNamen={ledenNamen}
     />
   );
 }

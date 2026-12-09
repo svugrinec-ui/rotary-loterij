@@ -35,3 +35,25 @@ export async function meldViaClubApp(
     return [];
   }
 }
+
+/**
+ * De namen van de leden (uit de club-app), voor de "pot met namen" bij een bekendmaking.
+ * Lukt het niet, dan een lege lijst: de show valt dan terug op flitsende letters.
+ */
+export async function haalLedenNamen(): Promise<string[]> {
+  const basis = process.env.PLATFORM_URL;
+  const sleutel = process.env.LOTERIJ_KOPPELSLEUTEL;
+  if (!basis || !sleutel) return [];
+  try {
+    const res = await fetch(`${basis.replace(/\/$/, '')}/koppeling/loterij/leden`, {
+      headers: { Authorization: `Bearer ${sleutel}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return [];
+    const namen = ((await res.json()) as { namen?: unknown }).namen;
+    return Array.isArray(namen) ? namen.filter((n): n is string => typeof n === 'string' && !!n.trim()) : [];
+  } catch {
+    return [];
+  }
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import FotoKiezer from '@/components/FotoKiezer';
 import BekendmakingBeeld, { onthulDuur } from '@/components/BekendmakingBeeld';
@@ -22,6 +22,8 @@ interface Props {
   rondeId: string;
   rondeNaam: string;
   onthullingen: Bekendmaking[];
+  /** Namen van de leden (uit de club-app) voor de pot met namen; leeg = flitsende letters. */
+  ledenNamen: string[];
 }
 
 function Melding({ rondeId }: { rondeId: string }) {
@@ -121,7 +123,12 @@ function LeegVak({ plek, rondeId }: { plek: number; rondeId: string }) {
   );
 }
 
-export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: Props) {
+export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, ledenNamen }: Props) {
+  // Op de telefoons (openbare live-stand) alleen voornamen; het grote scherm toont de hele naam.
+  const voornamen = useMemo(
+    () => [...new Set(ledenNamen.map((n) => n.trim().split(/\s+/)[0]).filter(Boolean))],
+    [ledenNamen],
+  );
   const [bezig, setBezig] = useState(false);
   const [index, setIndex] = useState(0);
   const [fase, setFase] = useState<Fase>('wachten');
@@ -152,6 +159,7 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: P
         winnaar_naam: f === 'onthuld' ? b?.naam ?? null : null,
         onthul_foto: f === 'onthuld' ? b?.onthul_foto ?? null : null,
         pool_nummers: [],
+        pool_namen: f === 'klaar' ? [] : voornamen,
       }),
     }).catch(() => {});
   }
@@ -219,6 +227,7 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen }: P
           onthulFoto={huidige.onthul_foto}
           sleutel={`${index}`}
           finale={finale}
+          namen={ledenNamen}
         />
         <div className="trekking-actions">
           {fase === 'wachten' && (

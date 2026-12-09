@@ -57,20 +57,51 @@ interface Props {
   sleutel: string;
   /** De laatste (en grootste) bekendmaking: extra feestelijk. */
   finale?: boolean;
+  /** Namen voor de pot (beamer: volledige namen, telefoons: voornamen). */
+  namen?: string[];
 }
 
-/** Letters die voorbijflitsen zolang de commissie de spanning opbouwt. */
-function Flits() {
-  const [tekst, setTekst] = useState('? ? ? ? ?');
+/**
+ * De pot met namen: namen van leden flitsen voorbij op een briefje, eerst snel en dan
+ * steeds trager, alsof er één uit de pot komt. Zonder namen: flitsende letters.
+ */
+function Flits({ namen }: { namen: string[] }) {
+  const [tekst, setTekst] = useState(namen.length ? '' : '? ? ? ? ?');
+  const [tel, setTel] = useState(0);
   useEffect(() => {
-    const tik = setInterval(() => {
-      setTekst(
-        Array.from({ length: 7 }, () => ROL_TEKENS[Math.floor(Math.random() * ROL_TEKENS.length)]).join(' '),
-      );
-    }, 70);
-    return () => clearInterval(tik);
-  }, []);
-  return <div className="bm-flits" aria-hidden="true">{tekst}</div>;
+    let weg = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const start = Date.now();
+    let vorige = -1;
+    const tik = () => {
+      if (weg) return;
+      if (namen.length) {
+        let i = Math.floor(Math.random() * namen.length);
+        if (namen.length > 1 && i === vorige) i = (i + 1) % namen.length;
+        vorige = i;
+        setTekst(namen[i]);
+      } else {
+        setTekst(Array.from({ length: 7 }, () => ROL_TEKENS[Math.floor(Math.random() * ROL_TEKENS.length)]).join(' '));
+      }
+      setTel((t) => t + 1);
+      // Afremmen: hoe langer het duurt, hoe trager de volgende naam.
+      const verstreken = Date.now() - start;
+      timer = setTimeout(tik, Math.min(520, 70 + verstreken * 0.07));
+    };
+    tik();
+    return () => {
+      weg = true;
+      clearTimeout(timer);
+    };
+  }, [namen]);
+  if (!namen.length) return <div className="bm-flits" aria-hidden="true">{tekst}</div>;
+  return (
+    <div className="bm-pot" aria-hidden="true">
+      <div className="bm-briefje" key={tel} style={{ ['--draai' as string]: `${(tel % 5) - 2}deg` }}>
+        {tekst}
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -78,7 +109,7 @@ function Flits() {
  * dan de naam letter voor letter en als laatste de geheime foto. Zelfde beeld op het grote
  * scherm van de commissie en op de telefoons in de zaal.
  */
-export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teaser, onthulFoto, sleutel, finale = false }: Props) {
+export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teaser, onthulFoto, sleutel, finale = false, namen = [] }: Props) {
   const onthuld = fase === 'onthuld' && !!naam;
   const [fotoTonen, setFotoTonen] = useState(false);
 
@@ -136,7 +167,7 @@ export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teas
         </div>
       ) : fase === 'rollen' ? (
         <>
-          <Flits />
+          <Flits namen={namen} />
           <div className="bm-status">{finale ? '🥁🥁🥁 En het is…' : '🥁 Wie wordt het…'}</div>
         </>
       ) : (

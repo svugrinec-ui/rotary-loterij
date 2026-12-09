@@ -75,6 +75,8 @@ export interface TrekkingLive {
   soort?: 'trekking' | 'bekendmaking' | null;
   /** Bekendmaking: de geheime foto, pas gevuld zodra de naam onthuld is. */
   onthul_foto?: string | null;
+  /** Bekendmaking: voornamen die op de telefoons voorbijflitsen (de pot met namen). */
+  pool_namen?: string[] | null;
   bijgewerkt_op: string;
 }
 

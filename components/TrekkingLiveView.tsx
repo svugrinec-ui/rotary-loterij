@@ -48,6 +48,7 @@ function BekendmakingLive({ stand }: { stand: TrekkingLive }) {
         onthulFoto={stand.onthul_foto ?? null}
         sleutel={`${stand.prijs_index}`}
         finale={stand.prijs_totaal > 1 && stand.prijs_index === stand.prijs_totaal - 1}
+        namen={stand.pool_namen ?? []}
       />
     </div>
   );

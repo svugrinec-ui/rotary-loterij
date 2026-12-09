@@ -20,6 +20,7 @@ interface Body {
   pool_nummers?: number[];
   soort?: string;
   onthul_foto?: string | null;
+  pool_namen?: string[];
 }
 
 /** Alleen foto's uit onze eigen opslag, geen willekeurig adres. */
@@ -67,6 +68,14 @@ export async function POST(req: Request) {
     winnaar_naam: body.winnaar_naam ?? null,
     bijgewerkt_op: new Date().toISOString(),
   };
+  // Bekendmaking: alleen korte voornamen voor de pot, hooguit 200.
+  if (Array.isArray(body.pool_namen)) {
+    rij.pool_namen = body.pool_namen
+      .filter((n): n is string => typeof n === 'string')
+      .map((n) => n.trim().slice(0, 30))
+      .filter(Boolean)
+      .slice(0, 200);
+  }
   // De pool sturen we alleen mee bij de start; daarna blijft die staan.
   if (Array.isArray(body.pool_nummers)) {
     rij.pool_nummers = body.pool_nummers.map((n) => Number(n)).filter(Number.isFinite);
