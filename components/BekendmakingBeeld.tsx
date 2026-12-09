@@ -123,7 +123,7 @@ export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teas
   }, [onthuld, naam, sleutel, finale]);
 
   return (
-    <div className={`bm${finale ? ' bm-finale' : ''}${finale && fase === 'rollen' ? ' bm-spanning' : ''}`}>
+    <div className={`bm bm-goud${finale ? ' bm-finale' : ''}${finale && fase === 'rollen' ? ' bm-spanning' : ''}`}>
       {fotoTonen && <Confetti golven={finale ? 3 : 1} />}
       {finale && onthuld && <div className="bm-flits-wit" key={`flits-${sleutel}`} aria-hidden="true" />}
       {finale && fotoTonen && <Vuurwerk />}

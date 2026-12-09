@@ -1475,19 +1475,19 @@ tr.ronde-actueel td a { font-weight: 700; }
 .bm-beheer-kop .prijs-plek { margin: 0; }
 .bm-beheer-fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 10px; }
 
-/* Finale van de bekendmaking: de laatste, grootste onthulling */
-.bm-finale { position: relative; }
-.bm-finale::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+/* Gouden gloed bij elke bekendmaking (ook de 'lokvogels'); de finale krijgt daarbovenop vuurwerk, flits en trillen */
+.bm-goud { position: relative; }
+.bm-goud::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: -1;
   background: radial-gradient(circle at 50% 42%, rgba(247,168,27,.38), rgba(247,168,27,0) 60%);
   animation: bmGloed 2.4s ease-in-out infinite; }
 @keyframes bmGloed { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .bm-groot-moment { color: var(--rotary-gold); opacity: 1; font-weight: 800; font-size: 15px; animation: bmGloed 1.6s ease-in-out infinite; }
-.bm-finale .bm-rol { font-size: clamp(32px, 6.5vw, 60px); text-shadow: 0 0 28px rgba(247,168,27,.55); }
-.bm-finale .bm-foto { width: min(70vw, 400px); }
-.live-show .bm-finale .bm-foto { width: min(76vw, 300px); }
-.bm-finale .bm-achter { border-width: 4px; box-shadow: 0 0 0 6px rgba(247,168,27,.25), 0 0 60px rgba(247,168,27,.6); }
+.bm-goud .bm-rol { font-size: clamp(32px, 6.5vw, 60px); text-shadow: 0 0 28px rgba(247,168,27,.55); }
+.bm-goud .bm-foto { width: min(70vw, 400px); }
+.live-show .bm-goud .bm-foto { width: min(76vw, 300px); }
+.bm-goud .bm-achter { border-width: 4px; box-shadow: 0 0 0 6px rgba(247,168,27,.25), 0 0 60px rgba(247,168,27,.6); }
 .bm-spanning .bm-foto { animation: bmTril .12s linear infinite; }
-.bm-spanning .bm-flits { color: var(--rotary-gold); }
+.bm-goud .bm-flits { color: var(--rotary-gold); }
 .bm-pot { min-height: clamp(64px, 12vw, 110px); display: flex; align-items: center; justify-content: center; perspective: 600px; }
 .bm-briefje {
   background: #fffdf5; color: var(--rotary-blue, #17458f); border-radius: 6px; padding: .35em .9em;
@@ -1495,11 +1495,11 @@ tr.ronde-actueel td a { font-weight: 700; }
   box-shadow: 0 6px 18px rgba(0,0,0,.35); transform: rotate(var(--draai, 0deg));
   animation: bmBriefje .18s ease-out both;
 }
-.bm-finale .bm-briefje { box-shadow: 0 0 0 3px var(--rotary-gold), 0 8px 26px rgba(247,168,27,.45); }
+.bm-goud .bm-briefje { box-shadow: 0 0 0 3px var(--rotary-gold), 0 8px 26px rgba(247,168,27,.45); }
 @keyframes bmBriefje { from { opacity: 0; transform: translateY(18px) rotateX(55deg) rotate(var(--draai, 0deg)); } to { opacity: 1; transform: rotate(var(--draai, 0deg)); } }
 @keyframes bmTril { 0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-2px,1px) rotate(-.6deg); } 50% { transform: translate(2px,-1px) rotate(.6deg); } 75% { transform: translate(-1px,-1px) rotate(-.3deg); } 100% { transform: translate(1px,1px) rotate(.3deg); } }
-.bm-finale .bm-naam { font-size: clamp(42px, 10vw, 104px); animation: bmGlans 1.8s ease-in-out 1.5s infinite; }
-.bm-finale .bm-naam span { color: #ffc93c; text-shadow: 0 0 22px rgba(247,168,27,.75), 0 3px 0 #b86f00; }
+.bm-goud .bm-naam { font-size: clamp(42px, 10vw, 104px); animation: bmGlans 1.8s ease-in-out 1.5s infinite; }
+.bm-goud .bm-naam span { color: #ffc93c; text-shadow: 0 0 22px rgba(247,168,27,.75), 0 3px 0 #b86f00; }
 @keyframes bmGlans { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
 .bm-flits-wit { position: fixed; inset: 0; background: #fff; pointer-events: none; z-index: 999; animation: bmWit .9s ease-out both; }
 @keyframes bmWit { 0% { opacity: .95; } 100% { opacity: 0; } }
@@ -1513,7 +1513,7 @@ tr.ronde-actueel td a { font-weight: 700; }
   100% { opacity: 0; transform: rotate(var(--hoek)) translateX(min(28vw, 240px)) translateY(40px) scale(.5); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bm-finale::before, .bm-groot-moment, .bm-spanning .bm-foto, .bm-finale .bm-naam { animation: none; }
+  .bm-goud::before, .bm-groot-moment, .bm-spanning .bm-foto, .bm-goud .bm-naam { animation: none; }
   .bm-vuurwerk, .bm-flits-wit { display: none; }
   .bm-briefje { animation: none; }
 }
