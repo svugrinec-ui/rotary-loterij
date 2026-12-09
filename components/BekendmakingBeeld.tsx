@@ -127,15 +127,8 @@ export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teas
       {fotoTonen && <Confetti golven={finale ? 3 : 1} />}
       {finale && onthuld && <div className="bm-flits-wit" key={`flits-${sleutel}`} aria-hidden="true" />}
       {finale && fotoTonen && <Vuurwerk />}
-      {finale ? (
-        <div className="bm-teller bm-groot-moment">✨ Het grote moment ✨</div>
-      ) : (
-        totaal > 0 && (
-          <div className="bm-teller">
-            Bekendmaking {index + 1} van {totaal}
-          </div>
-        )
-      )}
+      {/* Geen "1 van 3": elke bekendmaking moet ogen alsof het de enige is. */}
+      {finale && <div className="bm-teller bm-groot-moment">✨ Het grote moment ✨</div>}
       {rol && <div className="bm-rol">{rol}</div>}
 
       <div className={`bm-foto${fotoTonen && onthulFoto ? ' omgedraaid' : ''}`}>
