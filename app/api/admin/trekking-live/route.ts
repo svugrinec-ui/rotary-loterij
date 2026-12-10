@@ -21,6 +21,7 @@ interface Body {
   soort?: string;
   onthul_foto?: string | null;
   pool_namen?: string[];
+  pool_leden?: { leden?: unknown; winnaar?: unknown } | null;
 }
 
 /** Alleen foto's uit onze eigen opslag, geen willekeurig adres. */
@@ -75,6 +76,16 @@ export async function POST(req: Request) {
       .map((n) => n.trim().slice(0, 30))
       .filter(Boolean)
       .slice(0, 200);
+  }
+  // Bekendmaking: korte namen + foto's (alleen uit onze eigen opslag), hooguit 200.
+  if (body.pool_leden === null) rij.pool_leden = null;
+  else if (body.pool_leden && Array.isArray(body.pool_leden.leden)) {
+    const leden = (body.pool_leden.leden as { n?: unknown; f?: unknown }[])
+      .filter((l) => typeof l?.n === 'string' && l.n.trim())
+      .slice(0, 200)
+      .map((l) => ({ n: (l.n as string).trim().slice(0, 30), f: eigenFoto(l.f) }));
+    const w = body.pool_leden.winnaar;
+    rij.pool_leden = { leden, winnaar: fase === 'onthuld' && typeof w === 'string' ? w.slice(0, 30) : null };
   }
   // De pool sturen we alleen mee bij de start; daarna blijft die staan.
   if (Array.isArray(body.pool_nummers)) {

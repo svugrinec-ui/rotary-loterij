@@ -97,6 +97,7 @@ create table if not exists loterij_demo.trekking_live (
   soort             text not null default 'trekking',  -- 'trekking' of 'bekendmaking'
   onthul_foto       text,  -- bekendmaking: geheime foto, pas gevuld bij het onthullen
   pool_namen        text[] not null default '{}',  -- bekendmaking: voornamen die voorbijflitsen
+  pool_leden        jsonb,  -- bekendmaking: {leden: [{n, f}], winnaar} voor de gokkast op de telefoons
   bijgewerkt_op     timestamptz not null default now()
 );
 
@@ -207,3 +208,4 @@ alter table loterij_demo.trekking_live add column if not exists prijs_foto text;
 alter table loterij_demo.trekking_live add column if not exists soort text not null default 'trekking';
 alter table loterij_demo.trekking_live add column if not exists onthul_foto text;
 alter table loterij_demo.trekking_live add column if not exists pool_namen text[] not null default '{}';
+alter table loterij_demo.trekking_live add column if not exists pool_leden jsonb;

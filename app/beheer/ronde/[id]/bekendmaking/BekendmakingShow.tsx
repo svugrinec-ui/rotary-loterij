@@ -123,6 +123,24 @@ function LeegVak({ plek, rondeId }: { plek: number; rondeId: string }) {
   );
 }
 
+/** Korte namen voor de telefoons: de voornaam, bij dubbele voornamen met de eerste letter van de achternaam. */
+function korteNamen(namen: string[]): Record<string, string> {
+  const delen = (n: string) => n.trim().split(/\s+/);
+  const telVoor = new Map<string, number>();
+  namen.forEach((n) => telVoor.set(delen(n)[0], (telVoor.get(delen(n)[0]) ?? 0) + 1));
+  const uit: Record<string, string> = {};
+  const gebruikt = new Set<string>();
+  for (const n of namen) {
+    const d = delen(n);
+    let k = d[0];
+    if ((telVoor.get(d[0]) ?? 0) > 1 && d.length > 1) k = `${d[0]} ${d[d.length - 1][0]}.`;
+    if (gebruikt.has(k)) k = n.trim();
+    gebruikt.add(k);
+    uit[n.trim()] = k;
+  }
+  return uit;
+}
+
 export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, leden }: Props) {
   const ledenNamen = useMemo(() => leden.map((l) => l.naam), [leden]);
   // Foto's alleen op het grote scherm; de telefoons (openbare live-stand) krijgen ze niet.
@@ -130,11 +148,10 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
     () => Object.fromEntries(leden.filter((l) => l.foto).map((l) => [l.naam, l.foto as string])),
     [leden],
   );
-  // Op de telefoons (openbare live-stand) alleen voornamen; het grote scherm toont de hele naam.
-  const voornamen = useMemo(
-    () => [...new Set(ledenNamen.map((n) => n.trim().split(/\s+/)[0]).filter(Boolean))],
-    [ledenNamen],
-  );
+  // Op de telefoons korte namen ("Jan", bij dubbele voornamen "Jan V.") met de foto erbij.
+  const kort = useMemo(() => korteNamen(ledenNamen), [ledenNamen]);
+  const voornamen = useMemo(() => ledenNamen.map((n) => kort[n]), [ledenNamen, kort]);
+  const poolLeden = useMemo(() => leden.map((l) => ({ n: kort[l.naam], f: l.foto })), [leden, kort]);
   const [bezig, setBezig] = useState(false);
   const [index, setIndex] = useState(0);
   const [fase, setFase] = useState<Fase>('wachten');
@@ -166,6 +183,8 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
         onthul_foto: f === 'onthuld' ? b?.onthul_foto ?? null : null,
         pool_nummers: [],
         pool_namen: f === 'klaar' ? [] : voornamen,
+        // De winnaar (korte naam, voor zijn foto) gaat pas mee bij de onthulling.
+        pool_leden: f === 'klaar' ? null : { leden: poolLeden, winnaar: f === 'onthuld' && b ? kort[b.naam.trim()] ?? null : null },
       }),
     }).catch(() => {});
   }

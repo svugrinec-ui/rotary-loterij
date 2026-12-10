@@ -77,6 +77,8 @@ export interface TrekkingLive {
   onthul_foto?: string | null;
   /** Bekendmaking: voornamen die op de telefoons voorbijflitsen (de pot met namen). */
   pool_namen?: string[] | null;
+  /** Bekendmaking: korte naam + foto per lid, en (pas bij het onthullen) de korte naam van de winnaar. */
+  pool_leden?: { leden: { n: string; f: string | null }[]; winnaar: string | null } | null;
   bijgewerkt_op: string;
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { IconTrophy } from '@/components/Icons';
 import Confetti from '@/components/Confetti';
 import MijnLotenRij, { lotenTitel } from '@/components/MijnLotenRij';
@@ -32,6 +32,19 @@ export default function TrekkingLiveView(props: Props) {
 }
 
 function BekendmakingLive({ stand }: { stand: TrekkingLive }) {
+  // Foto's per korte naam; bij de onthulling ook onder de volledige naam van de winnaar.
+  const poolSleutel = JSON.stringify(stand.pool_leden ?? null) + (stand.fase === 'onthuld' ? stand.winnaar_naam ?? '' : '');
+  const fotos = useMemo(() => {
+    const pool = stand.pool_leden;
+    if (!pool?.leden?.length) return undefined;
+    const m: Record<string, string> = {};
+    pool.leden.forEach((l) => {
+      if (l.f) m[l.n] = l.f;
+    });
+    if (stand.fase === 'onthuld' && stand.winnaar_naam && pool.winnaar && m[pool.winnaar]) m[stand.winnaar_naam] = m[pool.winnaar];
+    return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [poolSleutel]);
   return (
     <div className="live-show bm-live">
       <div className="live-kop">
@@ -48,7 +61,8 @@ function BekendmakingLive({ stand }: { stand: TrekkingLive }) {
         onthulFoto={stand.onthul_foto ?? null}
         sleutel={`${stand.prijs_index}`}
         finale={stand.prijs_totaal > 1 && stand.prijs_index === stand.prijs_totaal - 1}
-        namen={stand.pool_namen ?? []}
+        namen={stand.pool_leden?.leden?.length ? stand.pool_leden.leden.map((l) => l.n) : stand.pool_namen ?? []}
+        fotos={fotos}
       />
     </div>
   );

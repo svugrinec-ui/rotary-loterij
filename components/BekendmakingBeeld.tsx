@@ -112,8 +112,11 @@ function Gokkast({
   const stappen = Math.round(landMs(finale) / (4 * DRAAI_MS));
   const landStrook = useMemo(() => {
     if (!winnaar) return [];
-    const rest = Array.from({ length: stappen }, () => kies([winnaar]));
-    return [kies([winnaar]), winnaar, kies([winnaar]), ...rest];
+    // Niet de winnaar nog eens onder een korte naam ("Annemieke" naast "Annemieke Bos").
+    const voor = winnaar.trim().split(/\s+/)[0];
+    const niet = [winnaar, ...lijst.filter((n) => n.split(/\s+/)[0] === voor)];
+    const rest = Array.from({ length: stappen }, () => kies(niet));
+    return [kies(niet), winnaar, kies(niet), ...rest];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [winnaar, stappen, lijst]);
   const strookRef = useRef<HTMLDivElement>(null);

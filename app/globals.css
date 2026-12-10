@@ -1489,7 +1489,7 @@ tr.ronde-actueel td a { font-weight: 700; }
 .bm-spanning .bm-foto { animation: bmTril .12s linear infinite; }
 .bm-goud .bm-flits { color: var(--rotary-gold); }
 /* De pot met namen als gokkast: gouden kast, lampjes, een rol met drie regels */
-.bm-kast { --rij: clamp(40px, min(8vw, 7vh), 70px); position: relative; width: min(92vw, 720px); margin: 6px auto 4px; padding: 18px 16px;
+.bm-kast { --rij: clamp(40px, min(8vw, 7vh), 70px); position: relative; box-sizing: border-box; width: 100%; max-width: 720px; margin: 6px auto 4px; padding: 18px 16px;
   border-radius: 22px; background: linear-gradient(180deg, #ffd66b, #f7a81b 45%, #b86f00);
   box-shadow: 0 0 0 3px #7a4a00, 0 10px 30px rgba(0,0,0,.45), 0 0 40px rgba(247,168,27,.35); }
 .bm-lampjes { position: absolute; inset: 5px; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-start; padding: 0 14px; }
