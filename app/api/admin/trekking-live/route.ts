@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { serviceClient } from '@/lib/supabase';
-import { isAdmin } from '@/lib/auth';
+import { isAdmin, magBekendmaking } from '@/lib/auth';
 import type { TrekkingFase } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -45,6 +45,11 @@ export async function POST(req: Request) {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: 'Ongeldige aanvraag.' }, { status: 400 });
+  }
+
+  // Een bekendmaking uitzenden mag (voorlopig) alleen de voorzitter van de loterijcommissie.
+  if (body.soort === 'bekendmaking' && !(await magBekendmaking())) {
+    return NextResponse.json({ error: 'Alleen de voorzitter van de loterijcommissie.' }, { status: 403 });
   }
 
   const rondeId = body.ronde_id;

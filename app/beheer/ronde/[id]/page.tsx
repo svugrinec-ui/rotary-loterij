@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect, notFound } from 'next/navigation';
-import { isAdmin } from '@/lib/auth';
+import { isAdmin, magBekendmaking } from '@/lib/auth';
 import { serviceClient } from '@/lib/supabase';
 import { euro, maandLabel, tijdstipLabel, prijsPlek } from '@/lib/format';
 import { prijsPlekken, prijsOpPlek } from '@/lib/prijzen';
@@ -30,6 +30,7 @@ export default async function RondeBeheerPage({
   searchParams: Promise<{ fout?: string }>;
 }) {
   if (!(await isAdmin())) redirect('/beheer');
+  const bekendmakingMag = await magBekendmaking();
   const { id } = await params;
   const { fout } = await searchParams;
   const sb = serviceClient();
@@ -127,9 +128,11 @@ export default async function RondeBeheerPage({
           </span>
         </h1>
         <div className="row-actions">
-          <Link className="btn btn-ghost btn-sm" href={`/beheer/ronde/${ronde.id}/bekendmaking`}>
-            🎉 Bekendmaking
-          </Link>
+          {bekendmakingMag && (
+            <Link className="btn btn-ghost btn-sm" href={`/beheer/ronde/${ronde.id}/bekendmaking`}>
+              🎉 Bekendmaking
+            </Link>
+          )}
           {ronde.status === 'open' ? (
             <form action={zetRondeStatus}>
               <input type="hidden" name="id" value={ronde.id} />

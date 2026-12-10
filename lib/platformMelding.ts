@@ -64,3 +64,21 @@ export async function haalLeden(): Promise<{ naam: string; foto: string | null }
     return [];
   }
 }
+
+/** Vraagt de club-app of dit lid voorzitter is van de loterijcommissie. Bij twijfel: nee. */
+export async function isLoterijVoorzitter(lidId: string): Promise<boolean> {
+  const basis = process.env.PLATFORM_URL;
+  const sleutel = process.env.LOTERIJ_KOPPELSLEUTEL;
+  if (!basis || !sleutel || !/^[0-9a-f-]{36}$/i.test(lidId)) return false;
+  try {
+    const res = await fetch(`${basis.replace(/\/$/, '')}/koppeling/loterij/voorzitter?lid=${lidId}`, {
+      headers: { Authorization: `Bearer ${sleutel}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return false;
+    return ((await res.json()) as { voorzitter?: unknown }).voorzitter === true;
+  } catch {
+    return false;
+  }
+}

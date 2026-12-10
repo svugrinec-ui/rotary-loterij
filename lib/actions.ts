@@ -11,15 +11,23 @@ import { rondeOpbrengst, syncRondeOpbrengst } from '@/lib/ronde-opbrengst';
 import { BUNDELS, type BetaalLinks } from '@/lib/bundels';
 import {
   ADMIN_COOKIE,
+  BEKENDMAKING_COOKIE,
   cookieOptions,
   createSessionToken,
   checkPassword,
   isAdmin,
+  magBekendmaking,
 } from '@/lib/auth';
 
 async function assertAdmin() {
   if (!(await isAdmin())) {
     throw new Error('Niet ingelogd.');
+  }
+}
+
+async function assertBekendmaking() {
+  if (!(await magBekendmaking())) {
+    throw new Error('Alleen de voorzitter van de loterijcommissie mag een bekendmaking doen.');
   }
 }
 
@@ -128,7 +136,9 @@ export async function demoTerugzetten() {
 }
 
 export async function logout() {
-  (await cookies()).delete(ADMIN_COOKIE);
+  const store = await cookies();
+  store.delete(ADMIN_COOKIE);
+  store.delete(BEKENDMAKING_COOKIE);
   redirect('/beheer');
 }
 
@@ -563,7 +573,7 @@ async function bekendmakingFotos(sb: SupabaseClient, fd: FormData) {
 }
 
 export async function maakBekendmaking(fd: FormData) {
-  await assertAdmin();
+  await assertBekendmaking();
   const ronde_id = str(fd, 'ronde_id');
   const rol = str(fd, 'rol');
   const naam = str(fd, 'naam');
@@ -592,7 +602,7 @@ export async function maakBekendmaking(fd: FormData) {
 }
 
 export async function wijzigBekendmaking(fd: FormData) {
-  await assertAdmin();
+  await assertBekendmaking();
   const id = str(fd, 'id');
   const ronde_id = str(fd, 'ronde_id');
   const rol = str(fd, 'rol');
@@ -607,7 +617,7 @@ export async function wijzigBekendmaking(fd: FormData) {
 }
 
 export async function verplaatsBekendmaking(fd: FormData) {
-  await assertAdmin();
+  await assertBekendmaking();
   const id = str(fd, 'id');
   const ronde_id = str(fd, 'ronde_id');
   const richting = str(fd, 'richting') === 'op' ? -1 : 1;
@@ -624,7 +634,7 @@ export async function verplaatsBekendmaking(fd: FormData) {
 }
 
 export async function verwijderBekendmaking(fd: FormData) {
-  await assertAdmin();
+  await assertBekendmaking();
   const id = str(fd, 'id');
   const ronde_id = str(fd, 'ronde_id');
   if (!id) return;

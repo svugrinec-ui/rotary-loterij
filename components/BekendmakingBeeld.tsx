@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Confetti from '@/components/Confetti';
 
 const NA_LANDEN_MS = 600; // pauze tussen het stilstaan van de rol en de geheime foto
-const DRAAI_MS = 45; // zo snel schuift de rol een naam op tijdens het draaien
+const DRAAI_MS = 75; // zo snel schuift de rol een naam op tijdens het draaien
 /** Hoe lang de rol nodig heeft om af te remmen en op de winnaar te landen. */
 const landMs = (finale: boolean) => (finale ? 5500 : 4000);
 

@@ -1,7 +1,15 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { ADMIN_COOKIE, cookieOptions, createSessionToken } from '@/lib/auth';
+import {
+  ADMIN_COOKIE,
+  BEKENDMAKING_COOKIE,
+  bekendmakingCookieOptions,
+  cookieOptions,
+  createBekendmakingToken,
+  createSessionToken,
+} from '@/lib/auth';
+import { isLoterijVoorzitter } from '@/lib/platformMelding';
 
 export const runtime = 'nodejs';
 
@@ -23,7 +31,12 @@ export async function GET(req: Request) {
   if (sleutel.length >= 32 && lid && sig && Number.isFinite(verloopt) && verloopt > Date.now() && verloopt < Date.now() + 15 * 60_000) {
     const verwacht = crypto.createHmac('sha256', sleutel).update(`loterijbeheer|${lid}|${exp}`).digest('hex');
     if (sig.length === verwacht.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(verwacht))) {
-      (await cookies()).set(ADMIN_COOKIE, createSessionToken(), cookieOptions);
+      const store = await cookies();
+      store.set(ADMIN_COOKIE, createSessionToken(), cookieOptions);
+      // Bekendmaking: alleen de voorzitter van de loterijcommissie krijgt de extra cookie;
+      // wie anders inlogt op dit toestel, raakt hem kwijt.
+      if (await isLoterijVoorzitter(lid)) store.set(BEKENDMAKING_COOKIE, createBekendmakingToken(lid), bekendmakingCookieOptions);
+      else store.delete(BEKENDMAKING_COOKIE);
     }
   }
   return NextResponse.redirect(doel);
