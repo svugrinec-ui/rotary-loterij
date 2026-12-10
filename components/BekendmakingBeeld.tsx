@@ -205,7 +205,9 @@ export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teas
   const [geland, setGeland] = useState(false);
   const [fotoTonen, setFotoTonen] = useState(false);
   const [midden, setMidden] = useState<string | null>(null);
-  const metFotos = !!fotos && Object.keys(fotos).length > 0;
+  // Grote scherm (krijgt fotos mee, ook als er geen enkele is): het vak draait mee met
+  // foto's of initialen. De telefoons krijgen geen fotos en houden het vraagteken.
+  const metFotos = !!fotos && namen.length > 0;
   const draait = fase === 'rollen' || onthuld;
 
   // Alle ledenfoto's vooraf laden, anders flitst de rol langs lege vakken.
