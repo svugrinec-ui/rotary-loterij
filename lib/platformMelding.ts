@@ -37,10 +37,10 @@ export async function meldViaClubApp(
 }
 
 /**
- * De namen van de leden (uit de club-app), voor de "pot met namen" bij een bekendmaking.
- * Lukt het niet, dan een lege lijst: de show valt dan terug op flitsende letters.
+ * De leden (naam + profielfoto) uit de club-app, voor de gokkast bij een bekendmaking.
+ * Lukt het niet, dan een lege lijst: de show valt dan terug op sterretjes zonder foto's.
  */
-export async function haalLedenNamen(): Promise<string[]> {
+export async function haalLeden(): Promise<{ naam: string; foto: string | null }[]> {
   const basis = process.env.PLATFORM_URL;
   const sleutel = process.env.LOTERIJ_KOPPELSLEUTEL;
   if (!basis || !sleutel) return [];
@@ -51,8 +51,15 @@ export async function haalLedenNamen(): Promise<string[]> {
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) return [];
-    const namen = ((await res.json()) as { namen?: unknown }).namen;
-    return Array.isArray(namen) ? namen.filter((n): n is string => typeof n === 'string' && !!n.trim()) : [];
+    const data = (await res.json()) as { namen?: unknown; leden?: unknown };
+    if (Array.isArray(data.leden)) {
+      return (data.leden as { naam?: unknown; foto?: unknown }[])
+        .filter((l) => typeof l.naam === 'string' && !!l.naam.trim())
+        .map((l) => ({ naam: l.naam as string, foto: typeof l.foto === 'string' && l.foto.startsWith('https://') ? l.foto : null }));
+    }
+    return Array.isArray(data.namen)
+      ? data.namen.filter((n): n is string => typeof n === 'string' && !!n.trim()).map((naam) => ({ naam, foto: null }))
+      : [];
   } catch {
     return [];
   }

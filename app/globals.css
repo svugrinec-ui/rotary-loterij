@@ -1501,8 +1501,7 @@ tr.ronde-actueel td a { font-weight: 700; }
 .bm-venster::before { top: 0; background: linear-gradient(180deg, rgba(20,20,40,.55), rgba(20,20,40,0)); }
 .bm-venster::after { bottom: 0; background: linear-gradient(0deg, rgba(20,20,40,.55), rgba(20,20,40,0)); }
 .bm-draaien { animation: bmRol var(--duur, 45ms) linear both; }
-.bm-landen { animation: bmLanden var(--duur, 2000ms) cubic-bezier(.12,.75,.2,1.06) both; }
-@keyframes bmLanden { from { transform: translateY(calc(var(--rij) * var(--stappen) * -1)); filter: blur(1.6px); } 55% { filter: blur(.6px); } to { transform: translateY(0); filter: none; } }
+.bm-initialen { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: clamp(48px, 12vw, 120px); font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--rotary-blue, #17458f), #0b2a5c); }
 .bm-winnaar { background: linear-gradient(180deg, #fff3c4, #ffd66b); animation: bmWinnaar 1.2s ease-in-out infinite; }
 .bm-winnaar span { color: #7a4a00; text-shadow: 0 1px 0 #fff; }
 @keyframes bmWinnaar { 0%, 100% { box-shadow: inset 0 0 0 0 rgba(247,168,27,0); } 50% { box-shadow: inset 0 0 22px 4px rgba(247,168,27,.9); } }

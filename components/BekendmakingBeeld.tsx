@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Confetti from '@/components/Confetti';
 
 const NA_LANDEN_MS = 600; // pauze tussen het stilstaan van de rol en de geheime foto
 const DRAAI_MS = 45; // zo snel schuift de rol een naam op tijdens het draaien
 /** Hoe lang de rol nodig heeft om af te remmen en op de winnaar te landen. */
-const landMs = (finale: boolean) => (finale ? 3200 : 2000);
+const landMs = (finale: boolean) => (finale ? 5500 : 4000);
 
 /** Hoe lang het duurt tot naam én foto in beeld staan (voor de knoppen op het grote scherm). */
 export function onthulDuur(_naam: string, finale = false): number {
@@ -58,13 +58,28 @@ interface Props {
   finale?: boolean;
   /** Namen voor de pot (beamer: volledige namen, telefoons: voornamen). */
   namen?: string[];
+  /** Alleen op het grote scherm: foto per naam, die met de rol meedraait in het vak. */
+  fotos?: Record<string, string>;
 }
 
 /**
  * De pot met namen als gokkast: een rol met namen van leden die razendsnel draait. Bij de
- * onthulling remt hij af en blijft hij staan op de winnaar (in dezelfde kast).
+ * onthulling remt hij af en blijft hij staan op de winnaar (in dezelfde kast). onMidden
+ * meldt steeds welke naam in het midden staat (voor de meedraaiende foto).
  */
-function Gokkast({ namen, winnaar, finale, geland }: { namen: string[]; winnaar: string | null; finale: boolean; geland: boolean }) {
+function Gokkast({
+  namen,
+  winnaar,
+  finale,
+  geland,
+  onMidden,
+}: {
+  namen: string[];
+  winnaar: string | null;
+  finale: boolean;
+  geland: boolean;
+  onMidden: (naam: string) => void;
+}) {
   // Alleen opnieuw beginnen als de namen echt anders zijn (de live-stand ververst vaak).
   const sleutel = namen.join('|');
   const lijst = useMemo(() => (sleutel ? sleutel.split('|') : ['★ ★ ★']), [sleutel]);
@@ -73,6 +88,8 @@ function Gokkast({ namen, winnaar, finale, geland }: { namen: string[]; winnaar:
     const uit = keuze.length ? keuze : lijst;
     return uit[Math.floor(Math.random() * uit.length)];
   };
+  const melden = useRef(onMidden);
+  melden.current = onMidden;
   const [draai, setDraai] = useState<{ strook: string[]; tel: number }>({ strook: [], tel: 0 });
 
   // Draaien zolang er nog geen winnaar is.
@@ -84,18 +101,47 @@ function Gokkast({ namen, winnaar, finale, geland }: { namen: string[]; winnaar:
       strook = [kies(strook), ...strook.slice(0, 3)];
       tel += 1;
       setDraai({ strook, tel });
+      melden.current(strook[1]);
     }, DRAAI_MS);
     return () => clearInterval(tik);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lijst, winnaar]);
 
-  // Landen: een lange strook die afremt en stopt met de winnaar in het midden.
+  // Landen: een lange strook die afremt en stopt met de winnaar in het midden. Het aantal
+  // stappen is zo gekozen dat de rol net zo snel begint als hij draaide.
+  const stappen = Math.round(landMs(finale) / (4 * DRAAI_MS));
   const landStrook = useMemo(() => {
     if (!winnaar) return [];
-    const rest = Array.from({ length: finale ? 40 : 26 }, () => kies([winnaar]));
+    const rest = Array.from({ length: stappen }, () => kies([winnaar]));
     return [kies([winnaar]), winnaar, kies([winnaar]), ...rest];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [winnaar, finale, lijst]);
+  }, [winnaar, stappen, lijst]);
+  const strookRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = strookRef.current;
+    if (!winnaar || !el) return;
+    const rij = (el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 60;
+    const duur = landMs(finale);
+    const begin = performance.now();
+    let frame = 0;
+    let vorige = -1;
+    const stap = (nu: number) => {
+      const p = Math.min(1, (nu - begin) / duur);
+      const rest = Math.pow(1 - p, 4); // easeOutQuart: snel beginnen, lang uitlopen
+      const boven = stappen * rest; // hoeveel rijen de strook nog moet zakken
+      el.style.transform = `translateY(${-boven * rij}px)`;
+      el.style.filter = rest > 0.25 ? 'blur(1.6px)' : rest > 0.08 ? 'blur(.6px)' : 'none';
+      const midden = Math.round(boven) + 1;
+      if (midden !== vorige) {
+        vorige = midden;
+        melden.current(landStrook[midden] ?? winnaar);
+      }
+      if (p < 1) frame = requestAnimationFrame(stap);
+    };
+    frame = requestAnimationFrame(stap);
+    return () => cancelAnimationFrame(frame);
+  }, [winnaar, finale, stappen, landStrook]);
 
   return (
     <div className={`bm-kast${geland ? ' bm-kast-geland' : ''}`} aria-label={winnaar && geland ? winnaar : undefined}>
@@ -107,11 +153,12 @@ function Gokkast({ namen, winnaar, finale, geland }: { namen: string[]; winnaar:
       <div className="bm-venster">
         {winnaar ? (
           <div
-            className="bm-strook bm-landen"
-            style={{ ['--stappen' as string]: landStrook.length - 3, ['--duur' as string]: `${landMs(finale)}ms` }}
+            className="bm-strook"
+            ref={strookRef}
+            style={{ transform: `translateY(calc(var(--rij) * ${-stappen}))`, filter: 'blur(1.6px)' }}
           >
             {landStrook.map((n, i) => (
-              <div key={i} className={`bm-regel${i === 1 ? ' bm-midden' : ''}${i === 1 && geland ? ' bm-winnaar' : ''}`}>
+              <div key={i} className={`bm-regel${i === 1 && geland ? ' bm-winnaar' : ''}`}>
                 <span>{n}</span>
               </div>
             ))}
@@ -132,15 +179,46 @@ function Gokkast({ namen, winnaar, finale, geland }: { namen: string[]; winnaar:
   );
 }
 
+/** Foto van het lid dat in het midden van de rol staat; zonder foto de initialen. */
+function LidFoto({ naam, fotos }: { naam: string; fotos: Record<string, string> }) {
+  const url = fotos[naam];
+  if (url) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={url} alt="" />;
+  }
+  const letters = naam
+    .split(/\s+/)
+    .filter((w) => /^[A-ZÀ-Ý]/.test(w))
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 3);
+  return <span className="bm-initialen">{letters || '?'}</span>;
+}
+
 /**
  * Eén bekendmaking in beeld: de rol (bijv. "Nieuwe voorzitter"), de zichtbare teaserfoto,
  * de gokkast die op de naam landt en als laatste de geheime foto. Zelfde beeld op het grote
  * scherm van de commissie en op de telefoons in de zaal.
  */
-export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teaser, onthulFoto, sleutel, finale = false, namen = [] }: Props) {
+export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teaser, onthulFoto, sleutel, finale = false, namen = [], fotos }: Props) {
   const onthuld = fase === 'onthuld' && !!naam;
   const [geland, setGeland] = useState(false);
   const [fotoTonen, setFotoTonen] = useState(false);
+  const [midden, setMidden] = useState<string | null>(null);
+  const metFotos = !!fotos && Object.keys(fotos).length > 0;
+  const draait = fase === 'rollen' || onthuld;
+
+  // Alle ledenfoto's vooraf laden, anders flitst de rol langs lege vakken.
+  useEffect(() => {
+    if (!fotos) return;
+    Object.values(fotos).forEach((u) => {
+      const img = new Image();
+      img.src = u;
+    });
+  }, [fotos]);
+  useEffect(() => {
+    if (!draait) setMidden(null);
+  }, [draait]);
 
   useEffect(() => {
     setGeland(false);
@@ -170,7 +248,9 @@ export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teas
       <div className={`bm-foto${fotoTonen && onthulFoto ? ' omgedraaid' : ''}`}>
         <div className="bm-kaart">
           <div className="bm-voor">
-            {teaser ? (
+            {metFotos && draait && midden ? (
+              <LidFoto naam={midden} fotos={fotos!} />
+            ) : teaser ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={teaser} alt="" />
             ) : (
@@ -189,7 +269,14 @@ export default function BekendmakingBeeld({ fase, rol, index, totaal, naam, teas
       {fase === 'rollen' || onthuld ? (
         <>
           {/* Zelfde kast bij draaien en landen, zodat er niets van stijl wisselt. */}
-          <Gokkast namen={namen} winnaar={onthuld ? naam : null} finale={finale} geland={geland} key={`kast-${sleutel}`} />
+          <Gokkast
+            namen={namen}
+            winnaar={onthuld ? naam : null}
+            finale={finale}
+            geland={geland}
+            onMidden={metFotos ? setMidden : () => {}}
+            key={`kast-${sleutel}`}
+          />
           {onthuld ? (
             <div className="bm-status" aria-live="polite">{geland ? '🎉 Gefeliciteerd!' : '\u00a0'}</div>
           ) : (

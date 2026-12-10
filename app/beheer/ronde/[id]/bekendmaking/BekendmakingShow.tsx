@@ -22,8 +22,8 @@ interface Props {
   rondeId: string;
   rondeNaam: string;
   onthullingen: Bekendmaking[];
-  /** Namen van de leden (uit de club-app) voor de pot met namen; leeg = flitsende letters. */
-  ledenNamen: string[];
+  /** Leden (uit de club-app) voor de gokkast: naam + profielfoto. */
+  leden: { naam: string; foto: string | null }[];
 }
 
 function Melding({ rondeId }: { rondeId: string }) {
@@ -123,7 +123,13 @@ function LeegVak({ plek, rondeId }: { plek: number; rondeId: string }) {
   );
 }
 
-export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, ledenNamen }: Props) {
+export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, leden }: Props) {
+  const ledenNamen = useMemo(() => leden.map((l) => l.naam), [leden]);
+  // Foto's alleen op het grote scherm; de telefoons (openbare live-stand) krijgen ze niet.
+  const fotos = useMemo(
+    () => Object.fromEntries(leden.filter((l) => l.foto).map((l) => [l.naam, l.foto as string])),
+    [leden],
+  );
   // Op de telefoons (openbare live-stand) alleen voornamen; het grote scherm toont de hele naam.
   const voornamen = useMemo(
     () => [...new Set(ledenNamen.map((n) => n.trim().split(/\s+/)[0]).filter(Boolean))],
@@ -228,6 +234,7 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
           sleutel={`${index}`}
           finale={finale}
           namen={ledenNamen}
+          fotos={fotos}
         />
         <div className="trekking-actions">
           {fase === 'wachten' && (
