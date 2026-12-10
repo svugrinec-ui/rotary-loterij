@@ -1500,7 +1500,15 @@ tr.ronde-actueel td a { font-weight: 700; }
 .bm-venster::before, .bm-venster::after { content: ''; position: absolute; left: 0; right: 0; height: var(--rij); z-index: 2; pointer-events: none; }
 .bm-venster::before { top: 0; background: linear-gradient(180deg, rgba(20,20,40,.55), rgba(20,20,40,0)); }
 .bm-venster::after { bottom: 0; background: linear-gradient(0deg, rgba(20,20,40,.55), rgba(20,20,40,0)); }
-.bm-strook { animation: bmRol var(--duur, 100ms) linear both; }
+.bm-draaien { animation: bmRol var(--duur, 45ms) linear both; }
+.bm-landen { animation: bmLanden var(--duur, 2000ms) cubic-bezier(.12,.75,.2,1.06) both; }
+@keyframes bmLanden { from { transform: translateY(calc(var(--rij) * var(--stappen) * -1)); filter: blur(1.6px); } 55% { filter: blur(.6px); } to { transform: translateY(0); filter: none; } }
+.bm-winnaar { background: linear-gradient(180deg, #fff3c4, #ffd66b); animation: bmWinnaar 1.2s ease-in-out infinite; }
+.bm-winnaar span { color: #7a4a00; text-shadow: 0 1px 0 #fff; }
+@keyframes bmWinnaar { 0%, 100% { box-shadow: inset 0 0 0 0 rgba(247,168,27,0); } 50% { box-shadow: inset 0 0 22px 4px rgba(247,168,27,.9); } }
+.bm-kast-geland { animation: bmKastKlap .5s ease-out; }
+@keyframes bmKastKlap { 0% { transform: scale(1); } 35% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.bm-kast-geland .bm-lampjes i { animation-duration: .2s; }
 @keyframes bmRol { from { transform: translateY(calc(var(--rij) * -1)); } to { transform: translateY(0); } }
 .bm-wazig { filter: blur(1.6px); }
 .bm-regel { height: var(--rij); display: flex; align-items: center; justify-content: center; padding: 0 44px;
@@ -1529,6 +1537,6 @@ tr.ronde-actueel td a { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .bm-goud::before, .bm-groot-moment, .bm-spanning .bm-foto, .bm-goud .bm-naam { animation: none; }
   .bm-vuurwerk, .bm-flits-wit { display: none; }
-  .bm-strook, .bm-lampjes i { animation: none; }
+  .bm-draaien, .bm-lampjes i, .bm-winnaar, .bm-kast-geland { animation: none; }
   .bm-wazig { filter: none; }
 }
