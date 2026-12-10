@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Confetti from '@/components/Confetti';
 
 const LETTER_MS = 110; // tussen twee letters van de naam
@@ -62,43 +62,73 @@ interface Props {
 }
 
 /**
- * De pot met namen: namen van leden flitsen voorbij op een briefje, eerst snel en dan
- * steeds trager, alsof er één uit de pot komt. Zonder namen: flitsende letters.
+ * De pot met namen als gokkast: een rol met namen van leden die naar beneden draait, eerst
+ * snel (wazig) en dan steeds trager. Zonder namen: flitsende letters.
  */
 function Flits({ namen }: { namen: string[] }) {
-  const [tekst, setTekst] = useState(namen.length ? '' : '? ? ? ? ?');
-  const [tel, setTel] = useState(0);
+  // Alleen opnieuw beginnen als de namen echt anders zijn (de live-stand ververst vaak).
+  const sleutel = namen.join('|');
+  const lijst = useMemo(() => (sleutel ? sleutel.split('|') : []), [sleutel]);
+  const [tekst, setTekst] = useState('? ? ? ? ?');
+  const [rol, setRol] = useState<{ strook: string[]; duur: number; tel: number }>({ strook: [], duur: 0, tel: 0 });
   useEffect(() => {
     let weg = false;
     let timer: ReturnType<typeof setTimeout>;
     const start = Date.now();
-    let vorige = -1;
+    const kies = (niet: string[]) => {
+      if (lijst.length <= niet.length) return lijst[Math.floor(Math.random() * lijst.length)];
+      let n: string;
+      do n = lijst[Math.floor(Math.random() * lijst.length)];
+      while (niet.includes(n));
+      return n;
+    };
+    let strook: string[] = [];
+    if (lijst.length) {
+      const a = kies([]); const b = kies([a]); const c = kies([a, b]);
+      strook = [a, b, c];
+    }
+    let tel = 0;
     const tik = () => {
       if (weg) return;
-      if (namen.length) {
-        let i = Math.floor(Math.random() * namen.length);
-        if (namen.length > 1 && i === vorige) i = (i + 1) % namen.length;
-        vorige = i;
-        setTekst(namen[i]);
+      // Afremmen: hoe langer het duurt, hoe trager de rol.
+      const duur = Math.min(620, 60 + (Date.now() - start) * 0.08);
+      if (lijst.length) {
+        strook = [kies(strook), ...strook.slice(0, 3)];
+        tel += 1;
+        setRol({ strook, duur, tel });
       } else {
         setTekst(Array.from({ length: 7 }, () => ROL_TEKENS[Math.floor(Math.random() * ROL_TEKENS.length)]).join(' '));
       }
-      setTel((t) => t + 1);
-      // Afremmen: hoe langer het duurt, hoe trager de volgende naam.
-      const verstreken = Date.now() - start;
-      timer = setTimeout(tik, Math.min(520, 70 + verstreken * 0.07));
+      timer = setTimeout(tik, duur);
     };
     tik();
     return () => {
       weg = true;
       clearTimeout(timer);
     };
-  }, [namen]);
-  if (!namen.length) return <div className="bm-flits" aria-hidden="true">{tekst}</div>;
+  }, [lijst]);
+  if (!lijst.length) return <div className="bm-flits" aria-hidden="true">{tekst}</div>;
   return (
-    <div className="bm-pot" aria-hidden="true">
-      <div className="bm-briefje" key={tel} style={{ ['--draai' as string]: `${(tel % 5) - 2}deg` }}>
-        {tekst}
+    <div className="bm-kast" aria-hidden="true">
+      <div className="bm-lampjes">
+        {Array.from({ length: 14 }, (_, i) => (
+          <i key={i} style={{ animationDelay: `${(i % 2) * 0.25}s` }} />
+        ))}
+      </div>
+      <div className="bm-venster">
+        <div
+          className={`bm-strook${rol.duur < 170 ? ' bm-wazig' : ''}`}
+          key={rol.tel}
+          style={{ ['--duur' as string]: `${rol.duur}ms` }}
+        >
+          {rol.strook.map((n, i) => (
+            <div key={i} className={`bm-regel${i === 1 ? ' bm-midden' : ''}`}>
+              <span>{n}</span>
+            </div>
+          ))}
+        </div>
+        <div className="bm-pijl bm-pijl-l">▶</div>
+        <div className="bm-pijl bm-pijl-r">◀</div>
       </div>
     </div>
   );

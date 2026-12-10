@@ -1488,15 +1488,29 @@ tr.ronde-actueel td a { font-weight: 700; }
 .bm-goud .bm-achter { border-width: 4px; box-shadow: 0 0 0 6px rgba(247,168,27,.25), 0 0 60px rgba(247,168,27,.6); }
 .bm-spanning .bm-foto { animation: bmTril .12s linear infinite; }
 .bm-goud .bm-flits { color: var(--rotary-gold); }
-.bm-pot { min-height: clamp(64px, 12vw, 110px); display: flex; align-items: center; justify-content: center; perspective: 600px; }
-.bm-briefje {
-  background: #fffdf5; color: var(--rotary-blue, #17458f); border-radius: 6px; padding: .35em .9em;
-  font-size: clamp(24px, 5.5vw, 52px); font-weight: 800; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
-  box-shadow: 0 6px 18px rgba(0,0,0,.35); transform: rotate(var(--draai, 0deg));
-  animation: bmBriefje .18s ease-out both;
-}
-.bm-goud .bm-briefje { box-shadow: 0 0 0 3px var(--rotary-gold), 0 8px 26px rgba(247,168,27,.45); }
-@keyframes bmBriefje { from { opacity: 0; transform: translateY(18px) rotateX(55deg) rotate(var(--draai, 0deg)); } to { opacity: 1; transform: rotate(var(--draai, 0deg)); } }
+/* De pot met namen als gokkast: gouden kast, lampjes, een rol met drie regels */
+.bm-kast { --rij: clamp(40px, min(8vw, 7vh), 70px); position: relative; width: min(92vw, 720px); margin: 6px auto 4px; padding: 18px 16px;
+  border-radius: 22px; background: linear-gradient(180deg, #ffd66b, #f7a81b 45%, #b86f00);
+  box-shadow: 0 0 0 3px #7a4a00, 0 10px 30px rgba(0,0,0,.45), 0 0 40px rgba(247,168,27,.35); }
+.bm-lampjes { position: absolute; inset: 5px; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-start; padding: 0 14px; }
+.bm-lampjes i { width: 9px; height: 9px; border-radius: 50%; background: #fff6d0; box-shadow: 0 0 8px #fff2a8, 0 0 14px #ffd23c; animation: bmLamp .5s steps(1) infinite; }
+@keyframes bmLamp { 50% { background: #9a5d00; box-shadow: none; } }
+.bm-venster { position: relative; height: calc(var(--rij) * 3); overflow: hidden; border-radius: 12px;
+  background: linear-gradient(180deg, #e9e4d6, #fffdf6 30%, #fffdf6 70%, #e9e4d6); box-shadow: inset 0 0 0 3px #7a4a00, inset 0 8px 18px rgba(0,0,0,.35), inset 0 -8px 18px rgba(0,0,0,.35); }
+.bm-venster::before, .bm-venster::after { content: ''; position: absolute; left: 0; right: 0; height: var(--rij); z-index: 2; pointer-events: none; }
+.bm-venster::before { top: 0; background: linear-gradient(180deg, rgba(20,20,40,.55), rgba(20,20,40,0)); }
+.bm-venster::after { bottom: 0; background: linear-gradient(0deg, rgba(20,20,40,.55), rgba(20,20,40,0)); }
+.bm-strook { animation: bmRol var(--duur, 100ms) linear both; }
+@keyframes bmRol { from { transform: translateY(calc(var(--rij) * -1)); } to { transform: translateY(0); } }
+.bm-wazig { filter: blur(1.6px); }
+.bm-regel { height: var(--rij); display: flex; align-items: center; justify-content: center; padding: 0 44px;
+  font-size: calc(var(--rij) * .46); font-weight: 800; color: var(--rotary-blue, #17458f); }
+.bm-regel span { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-pijl { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; color: #d91b5c; font-size: calc(var(--rij) * .42); text-shadow: 0 0 6px rgba(255,255,255,.8); }
+.bm-pijl-l { left: 8px; } .bm-pijl-r { right: 8px; }
+.bm-kast::after { content: ''; position: absolute; left: 16px; right: 16px; top: calc(18px + var(--rij)); height: var(--rij); pointer-events: none;
+  border-top: 2px solid rgba(217,27,92,.55); border-bottom: 2px solid rgba(217,27,92,.55); }
+.bm-finale .bm-kast { box-shadow: 0 0 0 3px #7a4a00, 0 10px 30px rgba(0,0,0,.45), 0 0 70px rgba(247,168,27,.7); }
 @keyframes bmTril { 0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(-2px,1px) rotate(-.6deg); } 50% { transform: translate(2px,-1px) rotate(.6deg); } 75% { transform: translate(-1px,-1px) rotate(-.3deg); } 100% { transform: translate(1px,1px) rotate(.3deg); } }
 .bm-goud .bm-naam { font-size: clamp(42px, 10vw, 104px); animation: bmGlans 1.8s ease-in-out 1.5s infinite; }
 .bm-goud .bm-naam span { color: #ffc93c; text-shadow: 0 0 22px rgba(247,168,27,.75), 0 3px 0 #b86f00; }
@@ -1515,5 +1529,6 @@ tr.ronde-actueel td a { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   .bm-goud::before, .bm-groot-moment, .bm-spanning .bm-foto, .bm-goud .bm-naam { animation: none; }
   .bm-vuurwerk, .bm-flits-wit { display: none; }
-  .bm-briefje { animation: none; }
+  .bm-strook, .bm-lampjes i { animation: none; }
+  .bm-wazig { filter: none; }
 }
