@@ -1,6 +1,10 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import QRCode from 'qrcode';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { publicClient } from '@/lib/supabase';
+import { nieuweProefCode, proefKanaal } from '@/lib/proef';
 import Link from 'next/link';
 import FotoKiezer from '@/components/FotoKiezer';
 import BekendmakingBeeld, { onthulDuur } from '@/components/BekendmakingBeeld';
@@ -165,12 +169,38 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
   const opPlek = new Map(plekken.map((p) => [p.plek, onthullingen.find((o) => o.id === p.e.id)!]));
   const aantalVakken = Math.min(20, Math.max(3, (plekken.at(-1)?.plek ?? -1) + 2));
 
-  function zendUit(f: Fase, i: number) {
+  // ---------- Proef: alleen naar telefoons met de proeflink ----------
+  const [proefCode, setProefCode] = useState<string | null>(null);
+  const [proefQr, setProefQr] = useState<string>('');
+  const proefKanaalRef = useRef<RealtimeChannel | null>(null);
+  const proefLaatste = useRef<Record<string, unknown> | null>(null);
+  const proefUrl = proefCode ? `${typeof window !== 'undefined' ? window.location.origin : ''}/live/proef/${proefCode}` : '';
+
+  useEffect(() => {
+    if (!proefCode) return;
+    const sb = publicClient();
+    const kanaal = sb.channel(proefKanaal(proefCode));
+    kanaal.subscribe();
+    proefKanaalRef.current = kanaal;
+    QRCode.toString(`${window.location.origin}/live/proef/${proefCode}`, {
+      type: 'svg',
+      margin: 1,
+      color: { dark: '#17458f', light: '#ffffff' },
+    }).then(setProefQr, () => setProefQr(''));
+    // Telefoons die later de link openen, krijgen elke 2 seconden de laatste stand.
+    const tik = setInterval(() => {
+      if (proefLaatste.current) void kanaal.send({ type: 'broadcast', event: 'stand', payload: proefLaatste.current });
+    }, 2000);
+    return () => {
+      clearInterval(tik);
+      proefKanaalRef.current = null;
+      void sb.removeChannel(kanaal);
+    };
+  }, [proefCode]);
+
+  function zendUit(f: Fase, i: number, proef = proefCode) {
     const b = onthullingen[i];
-    fetch('/api/admin/trekking-live', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const stand = {
         ronde_id: rondeId,
         soort: 'bekendmaking',
         fase: f,
@@ -185,7 +215,17 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
         pool_namen: f === 'klaar' ? [] : voornamen,
         // De winnaar (korte naam, voor zijn foto) gaat pas mee bij de onthulling.
         pool_leden: f === 'klaar' ? null : { leden: poolLeden, winnaar: f === 'onthuld' && b ? kort[b.naam.trim()] ?? null : null },
-      }),
+    };
+    if (proef) {
+      const payload = { ...stand, hoofdprijs: false, winnaar_lotnummer: null, bijgewerkt_op: new Date().toISOString() };
+      proefLaatste.current = payload;
+      void proefKanaalRef.current?.send({ type: 'broadcast', event: 'stand', payload });
+      return;
+    }
+    fetch('/api/admin/trekking-live', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(stand),
     }).catch(() => {});
   }
 
@@ -194,13 +234,15 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
     timers.current = [];
   }
 
-  function start() {
+  function start(proef: string | null = null) {
+    setProefCode(proef);
+    proefLaatste.current = null;
     stopTimers();
     setIndex(0);
     setFase('wachten');
     setKlaarVoorVolgende(false);
     setBezig(true);
-    zendUit('wachten', 0);
+    zendUit('wachten', 0, proef);
   }
 
   function onthul() {
@@ -231,6 +273,8 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
   function sluit() {
     stopTimers();
     zendUit('klaar', index);
+    // Proef: het kanaal nog even open laten, zodat "klaar" de telefoons bereikt.
+    if (proefCode) timers.current.push(setTimeout(() => setProefCode(null), 4000));
     setBezig(false);
     setFase('wachten');
     setIndex(0);
@@ -241,6 +285,19 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
   if (bezig && huidige) {
     return (
       <div className="trekking-overlay">
+        {proefCode && <div className="proef-banner">🧪 Proef — alleen zichtbaar met de proeflink</div>}
+        {proefCode && fase === 'wachten' && (
+          <div className="proef-link">
+            {proefQr && <div className="proef-qr" dangerouslySetInnerHTML={{ __html: proefQr }} />}
+            <div>
+              <strong>Scan met je telefoon</strong>
+              <br />
+              <a href={proefUrl} target="_blank" rel="noreferrer">
+                {proefUrl}
+              </a>
+            </div>
+          </div>
+        )}
         <div className="trekking-ronde">{rondeNaam}</div>
         <BekendmakingBeeld
           fase={fase}
@@ -353,13 +410,19 @@ export default function BekendmakingShow({ rondeId, rondeNaam, onthullingen, led
           <Melding rondeId={rondeId} />
           <div className="panel">
             <p className="muted" style={{ marginTop: 0 }}>
-              Zet dit scherm op de beamer. Wat je hier doet, verschijnt tegelijk op de telefoons van
-              iedereen die de app open heeft. Per onthulling: eerst de rol en de zichtbare foto, dan
-              &quot;Onthul&quot;: tromgeroffel, de naam letter voor letter en daarna draait de geheime
-              foto om.
+              Wat je hier doet, verschijnt tegelijk op de telefoons van iedereen die de app open
+              heeft. Per onthulling: eerst de rol en de zichtbare foto, dan &quot;Onthul&quot;: de
+              gokkast draait, remt af en stopt op de naam, daarna draait de geheime foto om.
             </p>
-            <button className="btn btn-gold btn-groot" onClick={start}>
+            <button className="btn btn-gold btn-groot" onClick={() => start()}>
               🎉 Start bekendmaking
+            </button>
+            <p className="muted" style={{ margin: '14px 0 6px' }}>
+              Eerst oefenen? De proef speelt precies dezelfde show af, maar alleen op telefoons die
+              de proeflink openen. Andere leden zien niets en kunnen gewoon loten kopen.
+            </p>
+            <button className="btn" onClick={() => start(nieuweProefCode())}>
+              🧪 Proef (alleen met proeflink)
             </button>
             <button
               className="trekking-herkans"
